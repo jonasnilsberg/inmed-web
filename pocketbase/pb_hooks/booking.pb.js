@@ -36,7 +36,7 @@ routerAdd("POST", "/api/inmed/book", (e) => {
   if (type !== 1 && type !== 2) return e.json(400, { error: "invalid_type" });
   const slot = lib.slotsFor(type).find((s) => s[0] === start);
   if (!slot) return e.json(400, { error: "invalid_time" });
-  if (!firstName || !lastName || firstName.length > 100 || lastName.length > 100) return e.json(400, { error: "invalid_name" });
+  if (!lib.validName(firstName) || !lib.validName(lastName)) return e.json(400, { error: "invalid_name" });
   if (!phone) return e.json(400, { error: "invalid_phone" });
   const dateErr = lib.publicDateError(e.app, date);
   if (dateErr) return e.json(400, { error: dateErr });

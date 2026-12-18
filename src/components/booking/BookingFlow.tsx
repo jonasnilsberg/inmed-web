@@ -5,7 +5,7 @@ import DatePicker, { ymd, type Vacation } from "./DatePicker";
 
 type Slot = { start: string; end: string; available: boolean };
 type Type = 1 | 2;
-type Status = "idle" | "submitting" | "success" | "booked" | "error";
+type Status = "idle" | "submitting" | "success" | "booked" | "limited" | "error";
 
 const API = "/pb/api";
 
@@ -17,6 +17,9 @@ function fmtDate(date: string, lang: Lang) {
 }
 
 const PHONE_RE = /^(\+47|0047)?\d{8}$/;
+// Must match server (pb_hooks/lib/booking.js NAME_RE)
+const NAME_RE = /^[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u017F' .-]{1,40}$/;
+const validName = (n: string) => NAME_RE.test(n.trim()) && /[A-Za-z\u00C0-\u017F]/.test(n);
 
 export default function BookingFlow({ lang, homeHref }: { lang: Lang; homeHref: string }) {
   const c = bookingCopy[lang];
@@ -97,8 +100,8 @@ export default function BookingFlow({ lang, homeHref }: { lang: Lang; homeHref: 
 
   const phoneClean = form.phone.replace(/[\s-]/g, "");
   const errors = {
-    firstName: !form.firstName.trim(),
-    lastName: !form.lastName.trim(),
+    firstName: !validName(form.firstName),
+    lastName: !validName(form.lastName),
     phone: !PHONE_RE.test(phoneClean),
   };
   const valid = !errors.firstName && !errors.lastName && !errors.phone;
@@ -115,7 +118,7 @@ export default function BookingFlow({ lang, homeHref }: { lang: Lang; homeHref: 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ date, type, start: slot!.start, ...form, phone: phoneClean }),
       });
-      setStatus(r.ok ? "success" : r.status === 409 ? "booked" : "error");
+      setStatus(r.ok ? "success" : r.status === 409 ? "booked" : r.status === 429 ? "limited" : "error");
     } catch {
       setStatus("error");
     }
@@ -220,12 +223,12 @@ export default function BookingFlow({ lang, homeHref }: { lang: Lang; homeHref: 
             <label class="block">
               <span class="text-sm font-medium">{c.firstName} *</span>
               <input class={input} autocomplete="given-name" value={form.firstName} onInput={set("firstName")} aria-invalid={touched && errors.firstName} />
-              {touched && errors.firstName && <span class="mt-1 block text-sm text-clay-700">{c.required}</span>}
+              {touched && errors.firstName && <span class="mt-1 block text-sm text-clay-700">{form.firstName.trim() ? c.invalidName : c.required}</span>}
             </label>
             <label class="block">
               <span class="text-sm font-medium">{c.lastName} *</span>
               <input class={input} autocomplete="family-name" value={form.lastName} onInput={set("lastName")} aria-invalid={touched && errors.lastName} />
-              {touched && errors.lastName && <span class="mt-1 block text-sm text-clay-700">{c.required}</span>}
+              {touched && errors.lastName && <span class="mt-1 block text-sm text-clay-700">{form.lastName.trim() ? c.invalidName : c.required}</span>}
             </label>
             <label class="block sm:col-span-2">
               <span class="text-sm font-medium">{c.phone} *</span>
@@ -281,7 +284,7 @@ export default function BookingFlow({ lang, homeHref }: { lang: Lang; homeHref: 
         ) : (
           <>
             <h2 class="text-3xl">{c.errorTitle}</h2>
-            <p class="mt-3 text-muted">{c.errorText}</p>
+            <p class="mt-3 text-muted">{status === "limited" ? c.limitedText : c.errorText}</p>
             <button type="button" onClick={closeResult} class="mt-6 rounded-full bg-clay-600 px-6 py-3 font-medium text-white hover:bg-clay-700">{c.tryAgain}</button>
           </>
         )}

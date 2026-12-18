@@ -21,13 +21,25 @@ function slotsFor(type) {
   return type === 1 ? SLOTS_LONG : SLOTS_SHORT;
 }
 
-/** Same rule as old availability + booking check. Times are "HH:MM" strings (lexicographic compare). */
+/**
+ * Overlap check. Times are "HH:MM" strings (lexicographic compare).
+ * Types 1/2: standard interval overlap. On the 30-min grid this gives exactly the old
+ * results; it additionally catches events starting off-grid (e.g. a block at 10:15).
+ * Type 3 (admin block): old rule kept, so a block can be laid over existing bookings.
+ */
 function conflicts(type, start, end, existing) {
   for (const b of existing) {
-    if (start === b.start || (b.start < start && start < b.end)) return true;
-    if (type === 1 && start < b.start && b.start < end) return true;
+    if (type === 3) {
+      if (start === b.start || (b.start < start && start < b.end)) return true;
+    } else if (start < b.end && b.start < end) return true;
   }
   return false;
+}
+
+// Names are echoed in SMS from sender "InMed": letters (incl. Nordic/Latin ext.), space, ' . - only
+const NAME_RE = /^[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u017F' .-]{1,40}$/;
+function validName(n) {
+  return NAME_RE.test(n) && /[A-Za-z\u00C0-\u017F]/.test(n);
 }
 
 function bookingsOn(app, date) {
@@ -163,6 +175,7 @@ module.exports = {
   TIME_RE,
   slotsFor,
   conflicts,
+  validName,
   bookingsOn,
   publicDateError,
   addMinutes,

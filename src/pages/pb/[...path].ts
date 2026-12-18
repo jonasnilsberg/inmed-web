@@ -17,7 +17,9 @@ export const ALL: APIRoute = async ({ request, params, clientAddress }) => {
     const v = request.headers.get(h);
     if (v) headers.set(h, v);
   }
-  headers.set("x-forwarded-for", clientAddress);
+  // Behind Dokploy/Traefik the socket peer is the proxy; Traefik appends the real client IP last.
+  const xff = request.headers.get("x-forwarded-for")?.split(",").map((s) => s.trim()).filter(Boolean);
+  headers.set("x-forwarded-for", xff?.length ? xff[xff.length - 1] : clientAddress);
 
   const hasBody = !["GET", "HEAD"].includes(request.method);
   const res = await fetch(target, {
