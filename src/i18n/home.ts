@@ -1,6 +1,7 @@
 import type { ImageMetadata } from "astro";
 import type { Lang } from "./ui";
-import coast from "@/assets/images/photos/untitled-8005155.jpg";
+import berit from "@/assets/images/photos/berit-nilsberg.jpg";
+import clinicTea from "@/assets/images/photos/clinic-tea.jpg";
 import appointment from "@/assets/images/photos/appointment-book-blur-care-40568.jpg";
 import salad from "@/assets/images/photos/salad-2756467.jpg";
 import acupuncture from "@/assets/images/photos/acupuncture-2277444.jpg";
@@ -12,12 +13,14 @@ import blood from "@/assets/images/photos/hovedbilde-blodprovetaking.jpg";
 
 type Card = { title: string; text: string; href: string; image: ImageMetadata };
 
-export const heroImage = coast;
+export const heroImage = clinicTea;
+export const beritImage = berit;
 
 // Norwegian copy from old inmed.no; English is a draft translation — proofread.
 export const home: Record<Lang, {
   meta: { title: string; description: string };
-  hero: { eyebrow: string; title: string; text: string; secondary: string };
+  hero: { eyebrow: string; title: string; text: string; secondary: string; cardTitle: string; cardText: string };
+  berit: { eyebrow: string; name: string; role: string; paragraphs: string[]; credentials: string[]; more: string };
   approach: { eyebrow: string; title: string; text: string; pillars: { title: string; text: string }[] };
   visits: { title: string; items: { duration: string; title: string; text: string }[] };
   services: { eyebrow: string; title: string; items: Card[] };
@@ -35,6 +38,24 @@ export const home: Record<Lang, {
       title: "Når symptombehandling ikke er nok",
       text: "Vårt hovedmål er å behandle årsakene til sykdom, og ikke kun symptomene. Vi kombinerer konvensjonell vestlig medisin, funksjonell medisin og tradisjonell kinesisk medisin.",
       secondary: "Våre tjenester",
+      cardTitle: "Klinikk på Hitra",
+      cardText: "Nedre Vikan 2C, 7240 Hitra",
+    },
+    berit: {
+      eyebrow: "Om legen",
+      name: "Berit Nilsberg",
+      role: "Lege og daglig leder",
+      paragraphs: [
+        "Berit har jobbet som lege i over 30 år, hvorav 17 år som fastlege i Hitra kommune. Der så hun at mange pasienter ikke får god nok hjelp av helsevesenet – særlig folk med kroniske smerter, utmattelse, tarmplager og betennelser.",
+        "For å få bedre verktøy tok hun master i tradisjonell kinesisk medisin, og utdanning i funksjonell medisin og manuell terapi. Ved å kombinere vestlige og østlige metoder er målet å både behandle og forebygge sykdom.",
+      ],
+      credentials: [
+        "Spesialist i allmennmedisin",
+        "Master i tradisjonell kinesisk medisin, TU München",
+        "IFM Certified Practitioner (funksjonell medisin)",
+        "Instruktør i mindfulness",
+      ],
+      more: "Les mer om InMed",
     },
     approach: {
       eyebrow: "Vår tilnærming",
@@ -96,6 +117,24 @@ export const home: Record<Lang, {
       title: "When treating symptoms is not enough",
       text: "Our main goal is to treat the causes of illness, not just the symptoms. We combine conventional Western medicine, functional medicine and traditional Chinese medicine.",
       secondary: "Our services",
+      cardTitle: "Clinic on Hitra",
+      cardText: "Nedre Vikan 2C, 7240 Hitra",
+    },
+    berit: {
+      eyebrow: "About the doctor",
+      name: "Berit Nilsberg",
+      role: "Physician and managing director",
+      paragraphs: [
+        "Berit has worked as a physician for over 30 years, 17 of them as a GP in Hitra municipality. There she saw that many patients do not get the help they need from the healthcare system – especially people with chronic pain, fatigue, digestive problems and inflammation.",
+        "To gain better tools she completed a master's in traditional Chinese medicine, and training in functional medicine and manual therapy. By combining Western and Eastern methods, the aim is to both treat and prevent illness.",
+      ],
+      credentials: [
+        "Specialist in general practice",
+        "Master's in traditional Chinese medicine, TU Munich",
+        "IFM Certified Practitioner (functional medicine)",
+        "Mindfulness instructor",
+      ],
+      more: "More about InMed",
     },
     approach: {
       eyebrow: "Our approach",
