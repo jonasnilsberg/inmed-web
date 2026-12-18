@@ -58,8 +58,8 @@ function todayStr() {
   return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 }
 
-/** Public booking horizon: up to and including today + 3 months */
-const HORIZON_MONTHS = 3;
+/** Public booking horizon: up to and including today + 5 months */
+const HORIZON_MONTHS = 5;
 /** Max future bookings per phone number via the public flow */
 const MAX_FUTURE_PER_PHONE = 5;
 

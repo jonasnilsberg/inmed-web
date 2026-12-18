@@ -16,7 +16,7 @@ function isoWeek(d: Date) {
 }
 
 /** Must match server HORIZON_MONTHS (pb_hooks/lib/booking.js) */
-const HORIZON_MONTHS = 3;
+const HORIZON_MONTHS = 5;
 export function lastBookable(now = new Date()) {
   return ymd(new Date(now.getFullYear(), now.getMonth() + HORIZON_MONTHS, now.getDate()));
 }
