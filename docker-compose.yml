@@ -1,0 +1,21 @@
+# Dokploy: deploy as Compose app. Domains: inmed.no -> web:4321, admin.inmed.no -> pocketbase:8090
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    environment:
+      POCKETBASE_URL: http://pocketbase:8090
+    depends_on: [pocketbase]
+    ports: ["4321"]
+
+  pocketbase:
+    build: ./pocketbase
+    restart: unless-stopped
+    environment:
+      GATEWAYAPI_TOKEN: ${GATEWAYAPI_TOKEN:-}
+    volumes:
+      - pb_data:/pb/pb_data
+    ports: ["8090"]
+
+volumes:
+  pb_data:

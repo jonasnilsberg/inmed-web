@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* Design tokens — placeholders until new design is set */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: ui-serif, Georgia, serif;
+
+  --color-brand-50: oklch(0.97 0.02 160);
+  --color-brand-500: oklch(0.6 0.1 160);
+  --color-brand-700: oklch(0.45 0.09 160);
+  --color-ink: oklch(0.22 0.01 250);
+  --color-paper: oklch(0.99 0 0);
+
+  --radius-card: 1rem;
+}
+
+@layer base {
+  html { @apply bg-paper text-ink font-sans antialiased; }
+}

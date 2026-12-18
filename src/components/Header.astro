@@ -1,0 +1,31 @@
+---
+import { useT, localePath } from "@/i18n/utils";
+import type { Lang } from "@/i18n/ui";
+
+interface Props {
+  lang: Lang;
+  alternates: Partial<Record<Lang, string>>;
+}
+const { lang, alternates } = Astro.props;
+const t = useT(lang);
+const other: Lang = lang === "no" ? "en" : "no";
+const links = [
+  ["/", t("nav.home")],
+  ["/om-oss", t("nav.about")],
+  ["/blogg", t("nav.blog")],
+  ["/bestill-time", t("nav.booking")],
+  ["/kontakt", t("nav.contact")],
+] as const;
+---
+
+<header class="border-b border-ink/10">
+  <nav class="mx-auto max-w-6xl flex items-center gap-6 px-4 py-4">
+    <a href={localePath("/", lang)} class="font-semibold text-lg mr-auto">InMed</a>
+    {links.map(([href, label]) => (
+      <a href={localePath(href, lang)} class="hover:text-brand-700">{label}</a>
+    ))}
+    <a href={alternates[other] ?? localePath("/", other)} hreflang={other} class="text-sm uppercase">
+      {other}
+    </a>
+  </nav>
+</header>

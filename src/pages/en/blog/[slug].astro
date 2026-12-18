@@ -1,0 +1,24 @@
+---
+import { getCollection } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import BlogPost from "@/components/BlogPost.astro";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", (p) => p.id.startsWith("en/") && !p.data.draft);
+  const no = new Set((await getCollection("blog", (p) => p.id.startsWith("no/"))).map((p) => p.id.slice(3)));
+  return posts.map((post) => {
+    const slug = post.id.slice(3);
+    return { params: { slug }, props: { post, hasNo: no.has(slug) } };
+  });
+}
+const { post, hasNo } = Astro.props;
+const slug = post.id.slice(3);
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  alternates={{ en: `/en/blog/${slug}`, ...(hasNo && { no: `/blogg/${slug}` }) }}
+>
+  <BlogPost post={post} />
+</Base>
