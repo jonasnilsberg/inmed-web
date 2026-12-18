@@ -7,6 +7,7 @@ import { home, heroImage, beritImage } from "@/i18n/home";
 import Container from "./ui/Container.astro";
 import Section from "./ui/Section.astro";
 import Button from "./ui/Button.astro";
+import PostCard from "./PostCard.astro";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -140,20 +141,16 @@ const arrow = `<svg width="16" height="16" fill="none" stroke="currentColor" str
 
 <!-- Articles -->
 {posts.length > 0 && (
-  <Section eyebrow={c.articles.eyebrow} title={c.articles.title}>
-    <div class="grid gap-8 md:grid-cols-3">
-      {posts.map((post) => (
-        <a href={p(`/blogg/${post.id.split("/")[1]}`)} class="group block border-t border-forest-900/15 pt-6">
-          <time class="text-sm text-muted" datetime={post.data.pubDate.toISOString()}>
-            {post.data.pubDate.toLocaleDateString(lang === "no" ? "nb-NO" : "en-GB", { day: "numeric", month: "long", year: "numeric" })}
-          </time>
-          <h3 class="mt-3 text-2xl group-hover:text-clay-700 transition-colors">{post.data.title}</h3>
-          <p class="mt-2 text-muted leading-relaxed">{post.data.description}</p>
-        </a>
-      ))}
+  <Section>
+    <div class="mb-12 flex flex-wrap items-end justify-between gap-6">
+      <div class="max-w-2xl">
+        <p class="text-sm font-medium uppercase tracking-[0.14em] text-sage-700 mb-3">{c.articles.eyebrow}</p>
+        <h2 class="text-3xl sm:text-4xl leading-tight">{c.articles.title}</h2>
+      </div>
+      <Button href={p("/blogg")} variant="secondary">{c.articles.all} <Fragment set:html={arrow} /></Button>
     </div>
-    <div class="mt-12">
-      <Button href={p("/blogg")} variant="ghost">{c.articles.all} <Fragment set:html={arrow} /></Button>
+    <div class="grid gap-x-8 gap-y-12 md:grid-cols-3">
+      {posts.map((post) => <PostCard post={post} lang={lang} />)}
     </div>
   </Section>
 )}
