@@ -22,7 +22,7 @@ export const home: Record<Lang, {
   hero: { eyebrow: string; title: string; text: string; secondary: string; cardTitle: string; cardText: string };
   berit: { eyebrow: string; name: string; role: string; paragraphs: string[]; credentials: string[]; more: string };
   approach: { eyebrow: string; title: string; text: string; pillars: { title: string; text: string }[] };
-  visits: { title: string; items: { duration: string; title: string; text: string }[] };
+  visits: { title: string; intro: string; first: string; items: { duration: string; title: string; text: string }[] };
   services: { eyebrow: string; title: string; items: Card[] };
   tests: { eyebrow: string; title: string; intro: string; items: Card[] };
   articles: { eyebrow: string; title: string; all: string };
@@ -69,10 +69,12 @@ export const home: Record<Lang, {
     },
     visits: {
       title: "Timetyper",
+      intro: "Nye pasienter starter alltid med en utredningstime. Deretter følger vi opp med kortere timer etter behov.",
+      first: "Første time",
       items: [
         { duration: "60 min", title: "Utredningstime", text: "Første time for kartlegging og utredning." },
         { duration: "30 min", title: "Oppfølgingstime", text: "Ordinær legetime, gynekologisk undersøkelse eller ultralyd." },
-        { duration: "", title: "Oppfølging av sykemeldte", text: "Inkludert oppfølgingsmøter med NAV." },
+        { duration: "Etter avtale", title: "Oppfølging av sykemeldte", text: "Inkludert oppfølgingsmøter med NAV." },
       ],
     },
     services: {
@@ -148,10 +150,12 @@ export const home: Record<Lang, {
     },
     visits: {
       title: "Appointment types",
+      intro: "New patients always start with an assessment appointment. After that we follow up with shorter appointments as needed.",
+      first: "First visit",
       items: [
         { duration: "60 min", title: "Assessment", text: "First appointment for mapping and assessment." },
         { duration: "30 min", title: "Follow-up", text: "Regular GP appointment, gynaecological examination or ultrasound." },
-        { duration: "", title: "Sick leave follow-up", text: "Including follow-up meetings with NAV." },
+        { duration: "By arrangement", title: "Sick leave follow-up", text: "Including follow-up meetings with NAV." },
       ],
     },
     services: {

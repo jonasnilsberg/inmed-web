@@ -59,17 +59,31 @@ const arrow = `<svg width="16" height="16" fill="none" stroke="currentColor" str
     ))}
   </div>
 
-  <div class="mt-16">
-    <h3 class="text-2xl mb-6">{c.visits.title}</h3>
-    <div class="divide-y divide-line border-y border-line">
-      {c.visits.items.map((v) => (
-        <div class="grid gap-2 py-5 sm:grid-cols-12 sm:items-baseline">
-          <p class="sm:col-span-2 font-serif text-xl text-clay-700">{v.duration}</p>
-          <p class="sm:col-span-4 font-medium text-forest-950">{v.title}</p>
-          <p class="sm:col-span-6 text-muted">{v.text}</p>
-        </div>
-      ))}
+  <div class="mt-16 grid gap-10 rounded-[2rem] bg-forest-950 p-8 text-paper sm:p-12 lg:grid-cols-12 lg:gap-12">
+    <div class="lg:col-span-4 flex flex-col">
+      <h3 class="text-3xl sm:text-4xl font-light text-paper">{c.visits.title}</h3>
+      <p class="mt-4 leading-relaxed text-paper/70">{c.visits.intro}</p>
+      <div class="mt-8 lg:mt-auto lg:pt-8">
+        <Button href={p("/bestill-time")}>{c.info.cta} <Fragment set:html={arrow} /></Button>
+      </div>
     </div>
+    <ol class="lg:col-span-8 grid gap-4 sm:grid-cols-3">
+      {c.visits.items.map((v, i) => (
+        <li class:list={[
+          "relative flex flex-col rounded-card p-6",
+          i === 0 ? "bg-paper text-forest-950" : "border border-paper/15",
+        ]}>
+          {i === 0 && (
+            <span class="absolute -top-3 left-6 rounded-full bg-clay-600 px-3 py-1 text-xs font-medium text-white">{c.visits.first}</span>
+          )}
+          <p class:list={["font-serif leading-none", v.duration.includes("min") ? "text-4xl" : "text-xl pt-2 pb-1", i === 0 ? "text-clay-700" : "text-sage-300"]}>
+            {v.duration}
+          </p>
+          <p class:list={["mt-6 font-medium", i === 0 ? "text-forest-950" : "text-paper"]}>{v.title}</p>
+          <p class:list={["mt-2 text-sm leading-relaxed", i === 0 ? "text-muted" : "text-paper/65"]}>{v.text}</p>
+        </li>
+      ))}
+    </ol>
   </div>
 </Section>
 
