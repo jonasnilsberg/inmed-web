@@ -16,6 +16,7 @@ const routes: Record<string, Partial<Record<Lang, string>>> = {
   "/om-inmed": { en: "/about" },
   "/bestill-time": { en: "/booking" },
   "/kontakt-oss": { en: "/contact" },
+  "/personvern": { en: "/privacy" },
 };
 
 /** Build a localized path from a canonical Norwegian path */

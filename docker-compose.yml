@@ -14,6 +14,8 @@ services:
     environment:
       GATEWAYAPI_TOKEN: ${GATEWAYAPI_TOKEN:-}
       REMINDER_HOUR: ${REMINDER_HOUR:-16}
+      RETENTION_BOOKING_MONTHS: ${RETENTION_BOOKING_MONTHS:-12}
+      RETENTION_CUSTOMER_MONTHS: ${RETENTION_CUSTOMER_MONTHS:-24}
     volumes:
       - pb_data:/pb/pb_data
     expose: ["8090"]

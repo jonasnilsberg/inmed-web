@@ -23,6 +23,7 @@ Ported 1:1 from the old Django site. Public flow `/bestill-time` (`/en/booking`)
 - Staff login: create a record in the `staff` collection in the PocketBase dashboard.
 - Booking page notice (e.g. "Kurs uke 42"): `settings` collection in the dashboard.
 - Reminder SMS: cron in `pb_hooks/reminders.pb.js`, daily at `REMINDER_HOUR` (default 16, Oslo) for next business day (Fri→Mon); sets `sms_sent_at`. Manual run (superuser): `POST /api/inmed/admin/reminders/run {"force":true}`.
+- Retention cleanup: cron in `pb_hooks/cleanup.pb.js`, nightly 03:15 Oslo. Deletes bookings `RETENTION_BOOKING_MONTHS` (12) after appointment date, customers with no booking in `RETENTION_CUSTOMER_MONTHS` (24), vacations 12 months after end. PB logs kept 7 days. Must match `/personvern` (`src/i18n/privacy.ts`). Manual run (superuser): `POST /api/inmed/admin/cleanup/run`.
 - Without `GATEWAYAPI_TOKEN`, SMS are only logged (PocketBase dashboard → Logs).
 - PocketBase runs with `TZ=Europe/Oslo`; dates/times are stored as local `YYYY-MM-DD` / `HH:MM` text.
 
@@ -32,6 +33,8 @@ Ported 1:1 from the old Django site. Public flow `/bestill-time` (`/en/booking`)
 | `POCKETBASE_URL` | web | `http://pocketbase:8090` in compose |
 | `GATEWAYAPI_TOKEN` | pocketbase | SMS. Set in Dokploy, never commit |
 | `REMINDER_HOUR` | pocketbase | Hour (0–23, Oslo) for reminder SMS. Default 16 |
+| `RETENTION_BOOKING_MONTHS` | pocketbase | Delete bookings N months after appointment. Default 12 |
+| `RETENTION_CUSTOMER_MONTHS` | pocketbase | Delete customers with no booking in N months. Default 24 |
 
 ## Deploy (Dokploy)
 Compose app from this repo, `docker-compose.yml`. Domains: `inmed.no` → `web:4321`, `admin.inmed.no` → `pocketbase:8090`. Back up the `pb_data` volume.

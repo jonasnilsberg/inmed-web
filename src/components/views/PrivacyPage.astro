@@ -1,0 +1,25 @@
+---
+import type { Lang } from "@/i18n/ui";
+import { privacy } from "@/i18n/privacy";
+import PageHeader from "@/components/PageHeader.astro";
+import Container from "@/components/ui/Container.astro";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = privacy[lang];
+---
+
+<PageHeader eyebrow={c.updated} title={c.title} intro={c.intro} />
+
+<section class="pb-24">
+  <Container size="narrow">
+    <div class="prose prose-lg max-w-none text-forest-950 prose-headings:font-serif prose-headings:font-normal prose-headings:text-forest-950 prose-h2:mt-12 prose-a:text-clay-700 prose-strong:text-forest-950 prose-li:my-1 [&_mark]:bg-clay-500/25 [&_mark]:px-1 [&_mark]:rounded">
+      {c.sections.map((s) => (
+        <>
+          <h2>{s.title}</h2>
+          {s.body.map((b) => (b.startsWith("<ul") ? <Fragment set:html={b} /> : <p set:html={b} />))}
+        </>
+      ))}
+    </div>
+  </Container>
+</section>

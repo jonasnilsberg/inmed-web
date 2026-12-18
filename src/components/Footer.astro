@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import { useT } from "@/i18n/utils";
+import { useT, localePath } from "@/i18n/utils";
 import type { Lang } from "@/i18n/ui";
 import logo from "@/assets/brand/logo-color-on-dark.png";
 import Container from "./ui/Container.astro";
@@ -36,7 +36,7 @@ const t = useT(lang);
     </div>
     <div class="mt-16 pt-8 border-t border-sage-100/10 flex flex-col sm:flex-row gap-4 justify-between text-sm text-sage-100/60">
       <p>{t("footer.emergency")}</p>
-      <p>© {new Date().getFullYear()} InMed</p>
+      <p class="flex gap-5"><a href={localePath("/personvern", lang)} class="hover:text-paper">{t("footer.privacy")}</a><span>© {new Date().getFullYear()} InMed</span></p>
     </div>
   </Container>
 </footer>

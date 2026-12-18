@@ -220,6 +220,57 @@ function sendReminders(app, force) {
   return { date, bookings: bookings.length, sent, failed, dryRun: !smsEnabled() };
 }
 
+/** YYYY-MM-DD for today minus n months (server local time) */
+function monthsAgo(n) {
+  const d = new Date();
+  const c = new Date(d.getFullYear(), d.getMonth() - n, d.getDate());
+  return c.getFullYear() + "-" + pad(c.getMonth() + 1) + "-" + pad(c.getDate());
+}
+
+/**
+ * Data retention (privacy policy, /personvern):
+ * - bookings: deleted RETENTION_BOOKING_MONTHS (default 12) after the appointment date
+ * - customers: deleted when they have no booking in the last RETENTION_CUSTOMER_MONTHS (default 24)
+ *   and were created before that cutoff (so fresh customers aren't removed)
+ * - vacations: deleted 12 months after they end (no personal data; housekeeping)
+ */
+function cleanup(app) {
+  const bookingMonths = Number($os.getenv("RETENTION_BOOKING_MONTHS") || 12);
+  const customerMonths = Number($os.getenv("RETENTION_CUSTOMER_MONTHS") || 24);
+  const bookingCutoff = monthsAgo(bookingMonths);
+  const customerCutoff = monthsAgo(customerMonths);
+  let bookings = 0;
+  let customers = 0;
+  let vacations = 0;
+
+  app.runInTransaction((tx) => {
+    for (const b of tx.findRecordsByFilter("bookings", "date < {:c}", "", 0, 0, { c: bookingCutoff })) {
+      tx.delete(b);
+      bookings++;
+    }
+    const old = tx.findRecordsByFilter("customers", "created < {:c}", "", 0, 0, { c: customerCutoff + " 00:00:00.000Z" });
+    for (const c of old) {
+      const recent = tx.findRecordsByFilter("bookings", "customer = {:id} && date >= {:c}", "", 1, 0, { id: c.id, c: customerCutoff });
+      if (recent.length) continue;
+      // any remaining (older) bookings for this customer go too
+      for (const b of tx.findRecordsByFilter("bookings", "customer = {:id}", "", 0, 0, { id: c.id })) {
+        tx.delete(b);
+        bookings++;
+      }
+      tx.delete(c);
+      customers++;
+    }
+    for (const v of tx.findRecordsByFilter("vacations", "end_date < {:c}", "", 0, 0, { c: monthsAgo(12) })) {
+      tx.delete(v);
+      vacations++;
+    }
+  });
+
+  const result = { bookingCutoff, customerCutoff, bookings, customers, vacations };
+  app.logger().info("Retention cleanup", "bookingCutoff", bookingCutoff, "customerCutoff", customerCutoff, "bookings", bookings, "customers", customers, "vacations", vacations);
+  return result;
+}
+
 function sendSms(app, phone, message) {
   const token = $os.getenv("GATEWAYAPI_TOKEN");
   const msisdn = Number("47" + phone);
@@ -260,5 +311,6 @@ module.exports = {
   findOrCreateCustomer,
   sendSms,
   sendReminders,
+  cleanup,
   sms,
 };

@@ -259,6 +259,10 @@ export default function BookingFlow({ lang, homeHref }: { lang: Lang; homeHref: 
             class="mt-8 w-full rounded-full bg-clay-500 px-6 py-3.5 font-medium text-white transition-colors hover:bg-clay-600 disabled:cursor-not-allowed disabled:opacity-40">
             {status === "submitting" ? c.submitting : c.submit}
           </button>
+          <p class="mt-4 text-xs leading-relaxed text-paper/60">
+            {c.privacyNote}{" "}
+            <a href={lang === "no" ? "/personvern" : "/en/privacy"} class="underline underline-offset-2 hover:text-paper">{c.privacyLink}</a>.
+          </p>
         </div>
       </aside>
 
