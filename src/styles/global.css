@@ -1,25 +1,49 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/inter";
 
-/* Design tokens — palette from old inmed.no CSS + logo. Refine in design phase. */
+/* Direction 1 — Warm Nordic clinic */
 @theme {
-  --font-sans: "Questrial", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
 
-  --color-sage: #adb46e;      /* logo leaves */
-  --color-lime: #d6d769;      /* logo helix */
-  --color-taupe: #b8aea3;     /* logo helix, approx */
-  --color-slate: #58636e;     /* old site text/nav */
-  --color-teal: #43b1b0;      /* old site accent */
+  /* Surfaces */
+  --color-paper: #faf8f3;
+  --color-sand: #f1ede3;
+  --color-line: #e4ded1;
 
-  --color-brand-50: #f6f7ee;
-  --color-brand-500: var(--color-sage);
-  --color-brand-700: #7d8447;
-  --color-ink: #2f353b;
-  --color-paper: #fdfdfb;
+  /* Text / dark */
+  --color-forest-950: #1d241c;
+  --color-forest-900: #2f3a2e;
+  --color-forest-700: #4a5847;
+  --color-muted: #5f665b;
 
-  --radius-card: 1rem;
+  /* Accents */
+  --color-sage-100: #e9ecdf;
+  --color-sage-300: #c3cba9;
+  --color-sage-500: #8c9a6b;
+  --color-sage-700: #5f6b45;
+
+  --color-clay-500: #c98b6b;
+  --color-clay-600: #b0704f; /* button bg, AA w/ white at large/bold */
+  --color-clay-700: #8f5639;
+
+  --radius-card: 1.25rem;
+  --shadow-soft: 0 1px 2px rgb(29 36 28 / 0.04), 0 8px 24px -8px rgb(29 36 28 / 0.12);
 }
 
 @layer base {
-  html { @apply bg-paper text-ink font-sans antialiased; }
+  html {
+    @apply bg-paper text-forest-900 font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3 {
+    @apply font-serif text-forest-950;
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-clay-600;
+  }
 }

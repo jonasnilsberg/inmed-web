@@ -1,0 +1,148 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import type { Lang } from "@/i18n/ui";
+import { localePath } from "@/i18n/utils";
+import { home, heroImage } from "@/i18n/home";
+import Container from "./ui/Container.astro";
+import Section from "./ui/Section.astro";
+import Button from "./ui/Button.astro";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = home[lang];
+const p = (path: string) => localePath(path, lang);
+
+const posts = (await getCollection("blog", (x) => x.id.startsWith(`${lang}/`) && !x.data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+const arrow = `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>`;
+---
+
+<!-- Hero -->
+<section class="pt-10 pb-20 sm:pt-16 sm:pb-28">
+  <Container class="grid items-center gap-12 lg:grid-cols-12">
+    <div class="lg:col-span-7 min-w-0">
+      <p class="text-sm font-medium uppercase tracking-[0.14em] text-sage-700 mb-5">{c.hero.eyebrow}</p>
+      <h1 class="text-[2.6rem] sm:text-6xl xl:text-7xl leading-[1.04] font-light hyphens-auto break-words text-balance">
+        {c.hero.title}
+      </h1>
+      <p class="mt-7 max-w-xl text-lg leading-relaxed text-muted">{c.hero.text}</p>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <Button href={p("/bestill-time")} size="lg">{c.info.cta}</Button>
+        <Button href={p("/tjenester")} size="lg" variant="secondary">{c.hero.secondary}</Button>
+      </div>
+    </div>
+    <div class="lg:col-span-5 min-w-0">
+      <div class="relative">
+        <Image src={heroImage} alt="" loading="eager" fetchpriority="high"
+          widths={[640, 960, 1280]} sizes="(min-width: 1024px) 50vw, 100vw"
+          class="aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5] w-full rounded-[2rem] object-cover" />
+        <div class="absolute -bottom-6 -left-4 sm:left-6 rounded-card bg-paper px-6 py-5 shadow-soft max-w-[16rem]">
+          <p class="font-serif text-2xl text-forest-950">Hitra</p>
+          <p class="text-sm text-muted">Nedre Vikan 2C, 7240 Hitra</p>
+        </div>
+      </div>
+    </div>
+  </Container>
+</section>
+
+<!-- Approach -->
+<Section tone="sand" eyebrow={c.approach.eyebrow} title={c.approach.title} intro={c.approach.text}>
+  <div class="grid gap-6 md:grid-cols-3">
+    {c.approach.pillars.map((pl, i) => (
+      <div class="rounded-card bg-paper p-8 border border-line">
+        <span class="font-serif text-sage-500 text-lg">0{i + 1}</span>
+        <h3 class="mt-4 text-2xl">{pl.title}</h3>
+        <p class="mt-3 text-muted leading-relaxed">{pl.text}</p>
+      </div>
+    ))}
+  </div>
+
+  <div class="mt-16">
+    <h3 class="text-2xl mb-6">{c.visits.title}</h3>
+    <div class="divide-y divide-line border-y border-line">
+      {c.visits.items.map((v) => (
+        <div class="grid gap-2 py-5 sm:grid-cols-12 sm:items-baseline">
+          <p class="sm:col-span-2 font-serif text-xl text-clay-700">{v.duration}</p>
+          <p class="sm:col-span-4 font-medium text-forest-950">{v.title}</p>
+          <p class="sm:col-span-6 text-muted">{v.text}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</Section>
+
+<!-- Services -->
+<Section eyebrow={c.services.eyebrow} title={c.services.title}>
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    {c.services.items.map((s) => (
+      <a href={p(s.href)} class="group block">
+        <div class="overflow-hidden rounded-card">
+          <Image src={s.image} alt="" widths={[400, 800]} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+            class="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+        </div>
+        <h3 class="mt-5 text-2xl flex items-center gap-2">
+          {s.title}
+          <span class="text-clay-600 opacity-0 -translate-x-1 transition group-hover:opacity-100 group-hover:translate-x-0" set:html={arrow} />
+        </h3>
+        <p class="mt-2 text-muted leading-relaxed">{s.text}</p>
+      </a>
+    ))}
+  </div>
+</Section>
+
+<!-- Tests -->
+<Section tone="forest" eyebrow={c.tests.eyebrow} title={c.tests.title} intro={c.tests.intro} class="[&_header_p:first-child]:text-sage-300 [&_header_p:last-child]:text-sage-100/70">
+  <div class="grid gap-4 sm:grid-cols-2">
+    {c.tests.items.map((tst) => (
+      <a href={p(tst.href)} class="group flex items-center gap-5 rounded-card bg-forest-950/40 p-4 pr-6 hover:bg-forest-950/70 transition-colors">
+        <Image src={tst.image} alt="" widths={[160, 320]} sizes="96px" class="size-20 sm:size-24 shrink-0 rounded-xl object-cover" />
+        <div class="flex-1">
+          <h3 class="text-xl text-paper">{tst.title}</h3>
+          <p class="mt-1 text-sm text-sage-100/70">{tst.text}</p>
+        </div>
+        <span class="text-sage-300 group-hover:text-paper transition-colors" set:html={arrow} />
+      </a>
+    ))}
+  </div>
+</Section>
+
+<!-- Articles -->
+{posts.length > 0 && (
+  <Section eyebrow={c.articles.eyebrow} title={c.articles.title}>
+    <div class="grid gap-8 md:grid-cols-3">
+      {posts.map((post) => (
+        <a href={p(`/blogg/${post.id.split("/")[1]}`)} class="group block border-t border-forest-900/15 pt-6">
+          <time class="text-sm text-muted" datetime={post.data.pubDate.toISOString()}>
+            {post.data.pubDate.toLocaleDateString(lang === "no" ? "nb-NO" : "en-GB", { day: "numeric", month: "long", year: "numeric" })}
+          </time>
+          <h3 class="mt-3 text-2xl group-hover:text-clay-700 transition-colors">{post.data.title}</h3>
+          <p class="mt-2 text-muted leading-relaxed">{post.data.description}</p>
+        </a>
+      ))}
+    </div>
+    <div class="mt-12">
+      <Button href={p("/blogg")} variant="ghost">{c.articles.all} <Fragment set:html={arrow} /></Button>
+    </div>
+  </Section>
+)}
+
+<!-- Info + CTA -->
+<section class="pb-24">
+  <Container>
+    <div class="rounded-[2rem] bg-sage-100 p-8 sm:p-14 grid gap-10 lg:grid-cols-12 lg:items-center">
+      <div class="lg:col-span-8">
+        <h2 class="text-3xl sm:text-4xl">{c.info.title}</h2>
+        <ul class="mt-6 space-y-3 text-forest-700">
+          {c.info.items.map((i) => (
+            <li class="flex gap-3"><span class="mt-2.5 size-1.5 shrink-0 rounded-full bg-sage-500" />{i}</li>
+          ))}
+        </ul>
+      </div>
+      <div class="lg:col-span-4 lg:text-right">
+        <Button href={p("/bestill-time")} size="lg">{c.info.cta}</Button>
+      </div>
+    </div>
+  </Container>
+</section>

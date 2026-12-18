@@ -1,8 +1,10 @@
 ---
+import { Image } from "astro:assets";
 import { useT, localePath } from "@/i18n/utils";
 import type { Lang } from "@/i18n/ui";
-import { Image } from "astro:assets";
 import logo from "@/assets/brand/logo-black.png";
+import Container from "./ui/Container.astro";
+import Button from "./ui/Button.astro";
 
 interface Props {
   lang: Lang;
@@ -11,25 +13,65 @@ interface Props {
 const { lang, alternates } = Astro.props;
 const t = useT(lang);
 const other: Lang = lang === "no" ? "en" : "no";
+const otherHref = alternates[other] ?? localePath("/", other);
+const bookingHref = localePath("/bestill-time", lang);
 const links = [
-  ["/", t("nav.home")],
+  ["/tjenester", t("nav.services")],
   ["/om-inmed", t("nav.about")],
   ["/blogg", t("nav.blog")],
-  ["/bestill-time", t("nav.booking")],
   ["/kontakt-oss", t("nav.contact")],
 ] as const;
+const current = Astro.url.pathname.replace(/\/$/, "");
 ---
 
-<header class="border-b border-ink/10">
-  <nav class="mx-auto max-w-6xl flex items-center gap-6 px-4 py-4">
-    <a href={localePath("/", lang)} class="mr-auto">
-      <Image src={logo} alt="InMed – Berit Nilsberg" class="h-12 w-auto" loading="eager" />
+<header class="sticky top-0 z-40 bg-paper/85 backdrop-blur border-b border-line">
+  <Container class="flex h-20 items-center gap-8">
+    <a href={localePath("/", lang)} class="mr-auto shrink-0">
+      <Image src={logo} alt="InMed – Berit Nilsberg" class="h-12 sm:h-14 w-auto" loading="eager" widths={[160, 320]} sizes="160px" />
     </a>
-    {links.map(([href, label]) => (
-      <a href={localePath(href, lang)} class="hover:text-brand-700">{label}</a>
-    ))}
-    <a href={alternates[other] ?? localePath("/", other)} hreflang={other} class="text-sm uppercase">
-      {other}
-    </a>
-  </nav>
+
+    <nav class="hidden lg:flex items-center gap-8 text-[15px]" aria-label="Hoved">
+      {links.map(([href, label]) => {
+        const h = localePath(href, lang);
+        return (
+          <a href={h} aria-current={current.startsWith(h) ? "page" : undefined}
+            class="text-forest-700 hover:text-forest-950 aria-[current=page]:text-forest-950 aria-[current=page]:font-medium">
+            {label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="hidden lg:flex items-center gap-5">
+      <a href={otherHref} hreflang={other} class="text-xs font-medium uppercase tracking-widest text-muted hover:text-forest-950">{other}</a>
+      <Button href={bookingHref}>{t("nav.booking")}</Button>
+    </div>
+
+    <button popovertarget="mobile-nav" class="lg:hidden -mr-2 p-2 text-forest-900" aria-label={t("nav.menu")}>
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+  </Container>
+
+  <div id="mobile-nav" popover class="lg:hidden m-0 h-dvh w-full max-w-none bg-paper p-0 backdrop:bg-forest-950/30">
+    <Container class="flex h-20 items-center justify-between">
+      <Image src={logo} alt="" class="h-11 w-auto" widths={[160, 320]} sizes="160px" />
+      <button popovertarget="mobile-nav" popovertargetaction="hide" class="-mr-2 p-2" aria-label={t("nav.close")}>
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </Container>
+    <Container>
+      <nav class="flex flex-col gap-1 pt-6 font-serif text-3xl">
+        {links.map(([href, label]) => <a href={localePath(href, lang)} class="py-3 border-b border-line">{label}</a>)}
+      </nav>
+      <div class="mt-10 flex items-center justify-between">
+        <Button href={bookingHref} size="lg">{t("nav.booking")}</Button>
+        <a href={otherHref} hreflang={other} class="text-sm font-medium uppercase tracking-widest text-muted">{other}</a>
+      </div>
+    </Container>
+  </div>
 </header>
+
+<!-- Sticky booking CTA on mobile -->
+<div class="lg:hidden fixed inset-x-0 bottom-0 z-30 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-paper via-paper/90 to-transparent">
+  <Button href={bookingHref} size="lg" class="w-full shadow-soft">{t("nav.booking")}</Button>
+</div>

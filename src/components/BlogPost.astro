@@ -1,13 +1,31 @@
 ---
 import { render, type CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import Container from "./ui/Container.astro";
 
 interface Props { post: CollectionEntry<"blog"> }
 const { post } = Astro.props;
 const { Content } = await render(post);
+const lang = post.id.startsWith("en/") ? "en-GB" : "nb-NO";
 ---
 
-<article class="mx-auto max-w-3xl px-4 py-12 prose prose-lg">
-  <h1>{post.data.title}</h1>
-  <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toLocaleDateString("nb-NO")}</time>
-  <Content />
+<article class="py-16 sm:py-24">
+  <Container size="narrow">
+    <time class="text-sm text-muted" datetime={post.data.pubDate.toISOString()}>
+      {post.data.pubDate.toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" })}
+    </time>
+    <h1 class="mt-4 text-4xl sm:text-5xl leading-tight font-light">{post.data.title}</h1>
+    <p class="mt-6 text-xl leading-relaxed text-muted">{post.data.description}</p>
+  </Container>
+  {post.data.cover && (
+    <Container class="my-12">
+      <Image src={post.data.cover} alt="" widths={[800, 1200, 1600]} sizes="(min-width: 1152px) 1152px, 100vw"
+        class="aspect-[21/9] w-full rounded-[2rem] object-cover" />
+    </Container>
+  )}
+  <Container size="narrow">
+    <div class="prose prose-lg prose-headings:font-serif prose-headings:font-normal prose-headings:text-forest-950 prose-a:text-clay-700 prose-strong:text-forest-950 max-w-none text-forest-900">
+      <Content />
+    </div>
+  </Container>
 </article>

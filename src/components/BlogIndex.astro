@@ -1,7 +1,9 @@
 ---
 import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
 import { useT, localePath } from "@/i18n/utils";
 import type { Lang } from "@/i18n/ui";
+import Container from "./ui/Container.astro";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -10,16 +12,22 @@ const posts = (await getCollection("blog", (p) => p.id.startsWith(`${lang}/`) &&
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
 
-<section class="mx-auto max-w-3xl px-4 py-12">
-  <h1 class="text-3xl font-semibold mb-8">{t("blog.title")}</h1>
-  <ul class="space-y-6">
-    {posts.map((p) => (
-      <li>
-        <a href={localePath(`/blogg/${p.id.split("/")[1]}`, lang)} class="block rounded-card p-6 bg-brand-50 hover:bg-brand-50/60">
-          <h2 class="text-xl font-medium">{p.data.title}</h2>
-          <p class="text-ink/70 mt-1">{p.data.description}</p>
+<section class="py-16 sm:py-24">
+  <Container>
+    <h1 class="text-5xl sm:text-6xl font-light mb-14">{t("blog.title")}</h1>
+    <div class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+      {posts.map((p) => (
+        <a href={localePath(`/blogg/${p.id.split("/")[1]}`, lang)} class="group block">
+          {p.data.cover && (
+            <div class="overflow-hidden rounded-card mb-5">
+              <Image src={p.data.cover} alt="" widths={[400, 800]} sizes="(min-width: 1024px) 33vw, 100vw"
+                class="aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+            </div>
+          )}
+          <h2 class="text-2xl group-hover:text-clay-700 transition-colors">{p.data.title}</h2>
+          <p class="mt-2 text-muted leading-relaxed line-clamp-3">{p.data.description}</p>
         </a>
-      </li>
-    ))}
-  </ul>
+      ))}
+    </div>
+  </Container>
 </section>

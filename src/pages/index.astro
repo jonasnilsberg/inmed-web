@@ -1,9 +1,10 @@
 ---
 import Base from "@/layouts/Base.astro";
+import Home from "@/components/Home.astro";
+import { home } from "@/i18n/home";
+const { meta } = home.no;
 ---
 
-<Base title="Hjem" description="InMed" alternates={{ no: "/", en: "/en" }}>
-  <section class="mx-auto max-w-6xl px-4 py-24">
-    <h1 class="text-4xl font-semibold">InMed</h1>
-  </section>
+<Base title={meta.title} description={meta.description} alternates={{ no: "/", en: "/en" }}>
+  <Home lang="no" />
 </Base>
