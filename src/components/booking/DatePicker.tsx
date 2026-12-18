@@ -15,12 +15,18 @@ function isoWeek(d: Date) {
   return Math.ceil(((t.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
 }
 
-/** Old rules: Mon–Thu only, from tomorrow, not in a vacation period */
+/** Must match server HORIZON_MONTHS (pb_hooks/lib/booking.js) */
+const HORIZON_MONTHS = 3;
+export function lastBookable(now = new Date()) {
+  return ymd(new Date(now.getFullYear(), now.getMonth() + HORIZON_MONTHS, now.getDate()));
+}
+
+/** Mon–Thu only, from tomorrow, within horizon, not in a vacation period */
 export function isBookable(d: Date, today: string, vacations: Vacation[]) {
   const wd = d.getDay();
   if (wd === 0 || wd === 5 || wd === 6) return false;
   const s = ymd(d);
-  if (s <= today) return false;
+  if (s <= today || s > lastBookable()) return false;
   return !vacations.some((v) => s >= v.start_date && s <= v.end_date);
 }
 
@@ -36,6 +42,8 @@ export default function DatePicker({ copy, value, vacations, onChange }: Props) 
   const today = ymd(now);
   const [month, setMonth] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1));
   const isCurrentMonth = month.getFullYear() === now.getFullYear() && month.getMonth() === now.getMonth();
+  const maxMonth = new Date(now.getFullYear(), now.getMonth() + HORIZON_MONTHS, 1);
+  const isLastMonth = month >= maxMonth;
 
   const weeks = useMemo(() => {
     const first = new Date(month);
@@ -60,8 +68,8 @@ export default function DatePicker({ copy, value, vacations, onChange }: Props) 
           <span aria-hidden="true">←</span>
         </button>
         <p class="font-serif text-xl capitalize" aria-live="polite">{copy.months[month.getMonth()]} {month.getFullYear()}</p>
-        <button type="button" onClick={() => shift(1)} aria-label={copy.nextMonth}
-          class="grid size-10 place-items-center rounded-full hover:bg-sand">
+        <button type="button" onClick={() => shift(1)} disabled={isLastMonth} aria-label={copy.nextMonth}
+          class="grid size-10 place-items-center rounded-full hover:bg-sand disabled:opacity-30 disabled:hover:bg-transparent">
           <span aria-hidden="true">→</span>
         </button>
       </div>

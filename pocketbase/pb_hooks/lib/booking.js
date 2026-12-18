@@ -37,7 +37,7 @@ function conflicts(type, start, end, existing) {
 }
 
 // Names are echoed in SMS from sender "InMed": letters (incl. Nordic/Latin ext.), space, ' . - only
-const NAME_RE = /^[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u017F' .-]{1,40}$/;
+const NAME_RE = /^[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u017F' -]{1,40}$/;
 function validName(n) {
   return NAME_RE.test(n) && /[A-Za-z\u00C0-\u017F]/.test(n);
 }
@@ -56,6 +56,24 @@ function pad(n) {
 function todayStr() {
   const d = new Date();
   return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+
+/** Public booking horizon: up to and including today + 3 months */
+const HORIZON_MONTHS = 3;
+/** Max future bookings per phone number via the public flow */
+const MAX_FUTURE_PER_PHONE = 5;
+
+function lastBookableDate() {
+  const d = new Date();
+  const last = new Date(d.getFullYear(), d.getMonth() + HORIZON_MONTHS, d.getDate());
+  return last.getFullYear() + "-" + pad(last.getMonth() + 1) + "-" + pad(last.getDate());
+}
+
+function futureBookingsForPhone(app, phone) {
+  return app.findRecordsByFilter("bookings", "customer.phone = {:phone} && date > {:today}", "", 0, 0, {
+    phone,
+    today: todayStr(),
+  }).length;
 }
 
 function weekday(date) {
@@ -81,6 +99,7 @@ function publicDateError(app, date) {
   const wd = weekday(date);
   if (wd === 0 || wd === 5 || wd === 6) return "closed";
   if (date <= todayStr()) return "past";
+  if (date > lastBookableDate()) return "too_far";
   if (isVacation(app, date)) return "vacation";
   return null;
 }
@@ -175,6 +194,8 @@ module.exports = {
   TIME_RE,
   slotsFor,
   conflicts,
+  futureBookingsForPhone,
+  MAX_FUTURE_PER_PHONE,
   validName,
   bookingsOn,
   publicDateError,

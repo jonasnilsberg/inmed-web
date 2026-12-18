@@ -43,7 +43,12 @@ routerAdd("POST", "/api/inmed/book", (e) => {
 
   const end = slot[1];
   let booked = false;
+  let tooMany = false;
   e.app.runInTransaction((tx) => {
+    if (lib.futureBookingsForPhone(tx, phone) >= lib.MAX_FUTURE_PER_PHONE) {
+      tooMany = true;
+      return;
+    }
     if (lib.conflicts(type, start, end, lib.bookingsOn(tx, date))) {
       booked = true;
       return;
@@ -58,6 +63,7 @@ routerAdd("POST", "/api/inmed/book", (e) => {
     b.set("comment", comment);
     tx.save(b);
   });
+  if (tooMany) return e.json(422, { error: "too_many" });
   if (booked) return e.json(409, { status: "booked" });
 
   const smsSent = lib.sendSms(e.app, phone, lib.sms.publicConfirm(firstName, date, start));

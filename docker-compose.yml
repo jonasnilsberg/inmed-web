@@ -6,7 +6,7 @@ services:
     environment:
       POCKETBASE_URL: http://pocketbase:8090
     depends_on: [pocketbase]
-    ports: ["4321"]
+    expose: ["4321"] # only via Dokploy/Traefik (proxy relies on Traefik-set X-Forwarded-For)
 
   pocketbase:
     build: ./pocketbase
@@ -15,7 +15,7 @@ services:
       GATEWAYAPI_TOKEN: ${GATEWAYAPI_TOKEN:-}
     volumes:
       - pb_data:/pb/pb_data
-    ports: ["8090"]
+    expose: ["8090"]
 
 volumes:
   pb_data:

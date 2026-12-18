@@ -18,7 +18,7 @@ pnpm dev     # Astro on :4321
 
 ## Booking
 Ported 1:1 from the old Django site. Public flow `/bestill-time` (`/en/booking`), staff calendar `/admin`.
-- Slots hardcoded 08–16 (lunch 12–13), type 1 = 60 min, 2 = 30 min, 3 = block (admin only). Public: Mon–Thu, from tomorrow, not in vacation.
+- Slots hardcoded 08–16 (lunch 12–13), type 1 = 60 min, 2 = 30 min, 3 = block (admin only). Public: Mon–Thu, from tomorrow, max 3 months ahead, not in vacation, max 5 future bookings per phone. Rate limited per IP (migration `1766000100_rate_limits.js`).
 - Routes in `pocketbase/pb_hooks/booking.pb.js`, logic in `pb_hooks/lib/booking.js`.
 - Staff login: create a record in the `staff` collection in the PocketBase dashboard.
 - Booking page notice (e.g. "Kurs uke 42"): `settings` collection in the dashboard.
