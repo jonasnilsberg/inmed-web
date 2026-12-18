@@ -30,7 +30,7 @@ const COLORS = {
   vacation: "#bcd4dc",
 };
 
-type Booking = { id: string; type: number; date: string; start: string; end: string; comment: string; name: string; phone: string };
+type Booking = { id: string; type: number; date: string; start: string; end: string; comment: string; name: string; phone: string; smsSentAt: string };
 type Customer = { id: string; name: string; phone: string };
 type NewBooking = { date: string; start: string; end: string; type: 1 | 2 | 3; name: string; phone: string; sendSms: boolean };
 
@@ -218,6 +218,9 @@ function BookingDetails({ b, onDone, onCancel }: { b: Booking; onDone: () => voi
     ["Dato", fmtDate(b.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })],
     ["Tid", `${b.start}–${b.end}`],
     ...(hasCustomer ? [["Telefon", b.phone] as [string, string]] : []),
+    ...(hasCustomer ? [["Automatisk SMS", b.smsSentAt
+      ? new Date(b.smsSentAt.replace(" ", "T")).toLocaleString("nb-NO", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
+      : "Ingen SMS sendt"] as [string, string]] : []),
   ];
 
   return (
@@ -347,7 +350,23 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const cal = useRef<Calendar | null>(null);
   const [modal, setModal] = useState<ModalState>({ kind: "none" });
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [title, setTitle] = useState("");
+  const [view, setView] = useState("");
+  const [mobile] = useState(() => window.innerWidth < 700);
   const close = () => setModal({ kind: "none" });
+
+  /** Default date for "Ny time"/"Ny ferie": the date in view, or tomorrow if that is in the past */
+  const defaultDate = () => {
+    const today = ymd(new Date());
+    const d = cal.current ? ymd(cal.current.getDate()) : today;
+    return d <= today ? addDays(today, 1) : d;
+  };
+  const newBooking = () =>
+    setModal({ kind: "new", init: { date: defaultDate(), start: "08:00", end: "09:00", type: 2, name: "", phone: "", sendSms: false } });
+  const newVacation = () => {
+    const d = defaultDate();
+    setModal({ kind: "vacation", start: d, end: d });
+  };
 
   const loadCustomers = () =>
     pb.collection("customers").getFullList<Customer>({ fields: "id,name,phone", sort: "name" }).then(setCustomers).catch(() => {});
@@ -360,19 +379,22 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
 
   useEffect(() => {
     loadCustomers();
-    const mobile = window.innerWidth < 700;
     const c = new Calendar(el.current!, {
       plugins: [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin],
       locale: nbLocale,
       height: "auto",
       navLinks: true,
-      weekNumbers: true,
+      weekNumbers: !mobile,
       initialView: mobile ? "timeGridDay" : "timeGridWeek",
-      headerToolbar: mobile
-        ? { left: "prev,next", center: "title", right: "toggle" }
-        : { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,timeGridDay,listDay" },
-      customButtons: {
-        toggle: { text: "Format", click: () => c.changeView(c.view.type === "timeGridDay" ? "listDay" : "timeGridDay") },
+      headerToolbar: false,
+      views: { timeGridDay: { dayHeaders: false }, listWeek: { listDayFormat: { weekday: "long", day: "numeric", month: "long" }, listDaySideFormat: false } },
+      allDayText: mobile ? "" : "Hele dagen",
+      selectLongPressDelay: 300,
+      datesSet: (arg) => {
+        setTitle(arg.view.type === "timeGridDay" || arg.view.type === "listDay"
+          ? arg.start.toLocaleDateString("nb-NO", { weekday: "long", day: "numeric", month: "long" })
+          : arg.view.title);
+        setView(arg.view.type);
       },
       slotMinTime: "08:00:00",
       slotMaxTime: "18:00:00",
@@ -384,6 +406,8 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       nowIndicator: true,
       dayMaxEvents: true,
       eventTimeFormat: { hour: "2-digit", minute: "2-digit", hour12: false },
+      slotLabelFormat: { hour: "2-digit", minute: "2-digit", hour12: false },
+      expandRows: true,
       events: async (info, success, failure) => {
         try {
           const from = ymd(info.start);
@@ -402,7 +426,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
             const color = r.type === 3 ? COLORS.block : r.comment ? COLORS.comment : COLORS.booking;
             const b: Booking = {
               id: r.id, type: r.type, date: r.date, start: r.start, end: r.end, comment: r.comment,
-              name: cust?.name ?? "Blokkering", phone: cust?.phone ?? "",
+              name: cust?.name ?? "Blokkering", phone: cust?.phone ?? "", smsSentAt: r.sms_sent_at ?? "",
             };
             return {
               id: r.id,
@@ -462,21 +486,48 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   }, []);
 
   const staff = pb.authStore.record;
+  const views: [string, string][] = mobile
+    ? [["timeGridDay", "Dag"], ["listWeek", "Uke"], ["dayGridMonth", "Måned"]]
+    : [["dayGridMonth", "Måned"], ["timeGridWeek", "Uke"], ["timeGridDay", "Dag"], ["listWeek", "Liste"]];
+  const nav = "grid size-10 place-items-center rounded-full border border-line hover:bg-sand";
   return (
     <div>
-      <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
-          {[["Time", COLORS.booking], ["Med kommentar", COLORS.comment], ["Blokkering", COLORS.block], ["Ferie", COLORS.vacation]].map(([l, col]) => (
-            <span key={l} class="flex items-center gap-2"><span class="size-3 rounded-full" style={{ background: col }} />{l}</span>
+      <div class="mb-5 flex items-center justify-between gap-4 text-sm">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted sm:text-sm">
+          {[["Time", COLORS.booking], ["Kommentar", COLORS.comment], ["Blokkering", COLORS.block], ["Ferie", COLORS.vacation]].map(([l, col]) => (
+            <span key={l} class="flex items-center gap-1.5"><span class="size-2.5 rounded-full" style={{ background: col }} />{l}</span>
           ))}
         </div>
-        <div class="flex items-center gap-4 text-sm">
-          <span class="text-muted">{staff?.name || staff?.email}</span>
-          <button type="button" class={btn.secondary + " py-1.5"} onClick={onLogout}>Logg ut</button>
+        <div class="flex shrink-0 items-center gap-3">
+          <span class="hidden text-muted sm:inline">{staff?.name || staff?.email}</span>
+          <button type="button" class="font-medium text-clay-700 hover:underline underline-offset-4" onClick={onLogout}>Logg ut</button>
         </div>
       </div>
+
+      <div class="mb-4 flex flex-wrap items-center gap-3">
+        <h1 class="w-full font-serif text-2xl first-letter:uppercase sm:order-2 sm:w-auto sm:flex-1 sm:text-center">{title}</h1>
+        <div class="flex items-center gap-2 sm:order-1">
+          <button type="button" class={nav} aria-label="Forrige" onClick={() => cal.current?.prev()}>←</button>
+          <button type="button" class={nav} aria-label="Neste" onClick={() => cal.current?.next()}>→</button>
+          <button type="button" class="rounded-full border border-line px-4 py-2 text-sm font-medium hover:bg-sand" onClick={() => cal.current?.today()}>I dag</button>
+        </div>
+        <div class="ml-auto flex rounded-full border border-line p-1 text-sm sm:order-3 sm:ml-0">
+          {views.map(([v, l]) => (
+            <button key={v} type="button" onClick={() => cal.current?.changeView(v)} aria-pressed={view === v}
+              class={["rounded-full px-3 py-1.5 font-medium", view === v ? "bg-forest-900 text-paper" : "hover:bg-sand"].join(" ")}>{l}</button>
+          ))}
+        </div>
+      </div>
+
+      <div class="mb-4 flex gap-2">
+        <button type="button" class={btn.primary + " py-2 text-sm"} onClick={newBooking}>+ Ny time</button>
+        <button type="button" class={btn.secondary + " py-2 text-sm"} onClick={newVacation}>+ Ny ferie</button>
+      </div>
+
       <div ref={el} class="admin-calendar" />
-      <p class="mt-4 text-sm text-muted">Marker et tidsrom for å legge inn time (30 min = oppfølging, 60 min = utredning, annet = blokkering). Marker dager i månedsvisning for ferie.</p>
+      <p class="mt-4 text-sm text-muted">
+        {mobile ? "Hold inne og dra" : "Marker et tidsrom"} i kalenderen for å legge inn time (30 min = oppfølging, 60 min = utredning, annet = blokkering), eller marker dager i månedsvisning for ferie.
+      </p>
 
       <Modal open={modal.kind === "new"} onClose={close} title="Ny time">
         {modal.kind === "new" && <NewBookingForm initial={modal.init} customers={customers} onDone={refresh} onCancel={close} />}

@@ -18,10 +18,11 @@ pnpm dev     # Astro on :4321
 
 ## Booking
 Ported 1:1 from the old Django site. Public flow `/bestill-time` (`/en/booking`), staff calendar `/admin`.
-- Slots hardcoded 08–16 (lunch 12–13), type 1 = 60 min, 2 = 30 min, 3 = block (admin only). Public: Mon–Thu, from tomorrow, max 5 months ahead, not in vacation, max 5 future bookings per phone. Rate limited per IP (migration `1766000100_rate_limits.js`).
+- Slots hardcoded 08:30–16 (lunch 12–13; 08:00 removed on old prod), type 1 = 60 min, 2 = 30 min, 3 = block (admin only). Public: Mon–Thu, from tomorrow, max 5 months ahead, not in vacation, max 5 future bookings per phone. Rate limited per IP (migration `1766000100_rate_limits.js`).
 - Routes in `pocketbase/pb_hooks/booking.pb.js`, logic in `pb_hooks/lib/booking.js`.
 - Staff login: create a record in the `staff` collection in the PocketBase dashboard.
 - Booking page notice (e.g. "Kurs uke 42"): `settings` collection in the dashboard.
+- Reminder SMS: cron in `pb_hooks/reminders.pb.js`, daily at `REMINDER_HOUR` (default 16, Oslo) for next business day (Fri→Mon); sets `sms_sent_at`. Manual run (superuser): `POST /api/inmed/admin/reminders/run {"force":true}`.
 - Without `GATEWAYAPI_TOKEN`, SMS are only logged (PocketBase dashboard → Logs).
 - PocketBase runs with `TZ=Europe/Oslo`; dates/times are stored as local `YYYY-MM-DD` / `HH:MM` text.
 
@@ -30,6 +31,7 @@ Ported 1:1 from the old Django site. Public flow `/bestill-time` (`/en/booking`)
 |---|---|---|
 | `POCKETBASE_URL` | web | `http://pocketbase:8090` in compose |
 | `GATEWAYAPI_TOKEN` | pocketbase | SMS. Set in Dokploy, never commit |
+| `REMINDER_HOUR` | pocketbase | Hour (0–23, Oslo) for reminder SMS. Default 16 |
 
 ## Deploy (Dokploy)
 Compose app from this repo, `docker-compose.yml`. Domains: `inmed.no` → `web:4321`, `admin.inmed.no` → `pocketbase:8090`. Back up the `pb_data` volume.

@@ -13,6 +13,7 @@ services:
     restart: unless-stopped
     environment:
       GATEWAYAPI_TOKEN: ${GATEWAYAPI_TOKEN:-}
+      REMINDER_HOUR: ${REMINDER_HOUR:-16}
     volumes:
       - pb_data:/pb/pb_data
     expose: ["8090"]

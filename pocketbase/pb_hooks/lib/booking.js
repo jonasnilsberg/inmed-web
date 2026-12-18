@@ -1,15 +1,15 @@
 // Booking logic ported 1:1 from the old Django site (booking/views.py).
 // Loaded with require() inside each route handler (PocketBase JSVM handlers are isolated).
 
-// Hardcoded slots (lunch 12–13). Type 1 = 60 min, type 2 = 30 min.
+// Hardcoded slots as on old prod: first slot 08:30, lunch 12–13. Type 1 = 60 min, type 2 = 30 min.
 const SLOTS_SHORT = [
-  ["08:00", "08:30"], ["08:30", "09:00"], ["09:00", "09:30"], ["09:30", "10:00"],
+  ["08:30", "09:00"], ["09:00", "09:30"], ["09:30", "10:00"],
   ["10:00", "10:30"], ["10:30", "11:00"], ["11:00", "11:30"], ["11:30", "12:00"],
   ["13:00", "13:30"], ["13:30", "14:00"], ["14:00", "14:30"], ["14:30", "15:00"],
   ["15:00", "15:30"], ["15:30", "16:00"],
 ];
 const SLOTS_LONG = [
-  ["08:00", "09:00"], ["08:30", "09:30"], ["09:00", "10:00"], ["09:30", "10:30"],
+  ["08:30", "09:30"], ["09:00", "10:00"], ["09:30", "10:30"],
   ["10:00", "11:00"], ["10:30", "11:30"], ["11:00", "12:00"],
   ["13:00", "14:00"], ["13:30", "14:30"], ["14:00", "15:00"], ["14:30", "15:30"], ["15:00", "16:00"],
 ];
@@ -151,6 +151,8 @@ function fmtMonthDay(date) {
 }
 
 const NO_REPLY = "(Denne SMSen kan ikke besvares)";
+const REMINDER_TEXT = (date, start) =>
+  "Hei! Vi minner om timeavtale: " + fmtDateShort(date) + " klokken " + start + ". Hjertelig velkommen. Vennlig hilsen InMed v/ Berit Nilsberg. " + NO_REPLY;
 const sms = {
   publicConfirm: (firstName, date, start) =>
     "Hei " + firstName + "! Bekrefter time: " + fmtDateShort(date) + " klokken " + start + ". Hjertelig velkommen. Hilsen InMed. " + NO_REPLY,
@@ -164,6 +166,60 @@ const sms = {
  * Send SMS via GatewayAPI (sender "InMed", Norwegian numbers). Returns true on success.
  * Without GATEWAYAPI_TOKEN (local dev) the message is only logged.
  */
+function smsEnabled() {
+  return !!$os.getenv("GATEWAYAPI_TOKEN");
+}
+
+/** Next business day as old prod: Fri/Sat/Sun -> Monday, else tomorrow */
+function nextBusinessDay() {
+  const d = new Date();
+  const wd = d.getDay();
+  const add = wd === 5 ? 3 : wd === 6 ? 2 : wd === 0 ? 1 : 1;
+  const n = new Date(d.getFullYear(), d.getMonth(), d.getDate() + add);
+  return n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate());
+}
+
+/**
+ * Old prod send_sms_reminder: type 1/2 bookings on next business day, 8-digit phone.
+ * Skips bookings already reminded (sms_sent_at). Only in REMINDER_HOUR unless force.
+ * Without GATEWAYAPI_TOKEN: dry run (logged, sms_sent_at not set) like old SMS_ENABLED=false.
+ */
+function sendReminders(app, force) {
+  const hour = Number($os.getenv("REMINDER_HOUR") || 16);
+  if (!force && new Date().getHours() !== hour) return { skipped: "not_reminder_hour" };
+  const date = nextBusinessDay();
+  const bookings = app.findRecordsByFilter(
+    "bookings",
+    "date = {:date} && (type = 1 || type = 2) && sms_sent_at = ''",
+    "start",
+    0,
+    0,
+    { date },
+  );
+  let sent = 0;
+  let failed = 0;
+  for (const b of bookings) {
+    const cid = b.getString("customer");
+    if (!cid) continue;
+    let customer;
+    try {
+      customer = app.findRecordById("customers", cid);
+    } catch (_) {
+      continue;
+    }
+    const phone = customer.getString("phone");
+    if (!/^\d{8}$/.test(phone)) continue;
+    const ok = sendSms(app, phone, REMINDER_TEXT(date, b.getString("start")));
+    if (ok && smsEnabled()) {
+      b.set("sms_sent_at", new Date().toISOString());
+      app.save(b);
+      sent++;
+    } else if (!ok) failed++;
+  }
+  app.logger().info("SMS reminders", "date", date, "bookings", bookings.length, "sent", sent, "failed", failed, "dryRun", !smsEnabled());
+  return { date, bookings: bookings.length, sent, failed, dryRun: !smsEnabled() };
+}
+
 function sendSms(app, phone, message) {
   const token = $os.getenv("GATEWAYAPI_TOKEN");
   const msisdn = Number("47" + phone);
@@ -203,5 +259,6 @@ module.exports = {
   normalizePhone,
   findOrCreateCustomer,
   sendSms,
+  sendReminders,
   sms,
 };
