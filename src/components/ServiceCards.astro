@@ -6,14 +6,18 @@ import { serviceSlug, type Service } from "@/lib/services";
 
 interface Props { items: Service[]; lang: Lang; columns?: 3 | 4 }
 const { items, lang, columns = 4 } = Astro.props;
+// 5 items: 2 large on top, 3 below (lg); 1 wide + 2x2 (sm) — no orphan gaps
+const five = items.length === 5;
+const gridCls = five ? "sm:grid-cols-2 lg:grid-cols-6" : columns === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3";
+const itemCls = (i: number) => (!five ? "" : i === 0 ? "sm:col-span-2 lg:col-span-3" : i === 1 ? "lg:col-span-3" : "lg:col-span-2");
 ---
 
-<div class:list={["grid gap-x-6 gap-y-12 sm:grid-cols-2", columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"]}>
-  {items.map((s) => (
-    <a href={localePath(`/tjenester/${serviceSlug(s)}`, lang)} class="group block">
+<div class:list={["grid gap-x-6 gap-y-12", gridCls]}>
+  {items.map((s, i) => (
+    <a href={localePath(`/tjenester/${serviceSlug(s)}`, lang)} class:list={["group block", itemCls(i)]}>
       <div class="overflow-hidden rounded-card">
-        <Image src={s.data.image} alt="" widths={[400, 800]} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-          class="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+        <Image src={s.data.image} alt="" widths={[400, 800, 1200]} sizes={five && i < 2 ? "(min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
+          class:list={["w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]", "aspect-[4/3]", five && i === 0 && "sm:aspect-[16/9]", five && i === 1 && "lg:aspect-[16/9]"]} />
       </div>
       <h3 class="mt-5 text-2xl group-hover:text-clay-700 transition-colors">{s.data.title}</h3>
       <p class="mt-2 text-muted leading-relaxed line-clamp-3">{s.data.description}</p>
