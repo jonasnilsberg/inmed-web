@@ -1,0 +1,173 @@
+// Booking logic ported 1:1 from the old Django site (booking/views.py).
+// Loaded with require() inside each route handler (PocketBase JSVM handlers are isolated).
+
+// Hardcoded slots (lunch 12–13). Type 1 = 60 min, type 2 = 30 min.
+const SLOTS_SHORT = [
+  ["08:00", "08:30"], ["08:30", "09:00"], ["09:00", "09:30"], ["09:30", "10:00"],
+  ["10:00", "10:30"], ["10:30", "11:00"], ["11:00", "11:30"], ["11:30", "12:00"],
+  ["13:00", "13:30"], ["13:30", "14:00"], ["14:00", "14:30"], ["14:30", "15:00"],
+  ["15:00", "15:30"], ["15:30", "16:00"],
+];
+const SLOTS_LONG = [
+  ["08:00", "09:00"], ["08:30", "09:30"], ["09:00", "10:00"], ["09:30", "10:30"],
+  ["10:00", "11:00"], ["10:30", "11:30"], ["11:00", "12:00"],
+  ["13:00", "14:00"], ["13:30", "14:30"], ["14:00", "15:00"], ["14:30", "15:30"], ["15:00", "16:00"],
+];
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+function slotsFor(type) {
+  return type === 1 ? SLOTS_LONG : SLOTS_SHORT;
+}
+
+/** Same rule as old availability + booking check. Times are "HH:MM" strings (lexicographic compare). */
+function conflicts(type, start, end, existing) {
+  for (const b of existing) {
+    if (start === b.start || (b.start < start && start < b.end)) return true;
+    if (type === 1 && start < b.start && b.start < end) return true;
+  }
+  return false;
+}
+
+function bookingsOn(app, date) {
+  return app
+    .findRecordsByFilter("bookings", "date = {:date}", "start", 0, 0, { date })
+    .map((r) => ({ start: r.getString("start"), end: r.getString("end") }));
+}
+
+function pad(n) {
+  return (n < 10 ? "0" : "") + n;
+}
+
+/** Today in server local time (container TZ=Europe/Oslo) */
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+
+function weekday(date) {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(y, m - 1, d).getDay(); // 0 = Sunday
+}
+
+function isVacation(app, date) {
+  const hits = app.findRecordsByFilter(
+    "vacations",
+    "start_date <= {:date} && end_date >= {:date}",
+    "",
+    1,
+    0,
+    { date },
+  );
+  return hits.length > 0;
+}
+
+/** Public booking rules (old: enforced client-side only): Mon–Thu, from tomorrow, not vacation */
+function publicDateError(app, date) {
+  if (!DATE_RE.test(date)) return "invalid_date";
+  const wd = weekday(date);
+  if (wd === 0 || wd === 5 || wd === 6) return "closed";
+  if (date <= todayStr()) return "past";
+  if (isVacation(app, date)) return "vacation";
+  return null;
+}
+
+function addMinutes(time, mins) {
+  const [h, m] = time.split(":").map(Number);
+  const t = h * 60 + m + mins;
+  return pad(Math.floor(t / 60)) + ":" + pad(t % 60);
+}
+
+/** Norwegian mobile: 8 digits, optional +47/0047 prefix and spaces */
+function normalizePhone(raw) {
+  let p = String(raw || "").replace(/[\s-]/g, "");
+  if (p.startsWith("+47")) p = p.slice(3);
+  else if (p.startsWith("0047")) p = p.slice(4);
+  return /^\d{8}$/.test(p) ? p : null;
+}
+
+/** Old behaviour: get_or_create on name (case-insensitive) + phone */
+function findOrCreateCustomer(app, name, phone) {
+  const candidates = app.findRecordsByFilter("customers", "phone = {:phone}", "created", 0, 0, { phone });
+  const lower = name.toLowerCase();
+  for (const c of candidates) {
+    if (c.getString("name").toLowerCase() === lower) return c;
+  }
+  const c = new Record(app.findCollectionByNameOrId("customers"));
+  c.set("name", name);
+  c.set("phone", phone);
+  app.save(c);
+  return c;
+}
+
+const MONTHS = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"];
+const MONTHS_SHORT = ["jan.", "feb.", "mars", "apr.", "mai", "juni", "juli", "aug.", "sep.", "okt.", "nov.", "des."];
+
+function dateParts(date) {
+  const [y, m, d] = date.split("-").map(Number);
+  return { y, m, d };
+}
+/** "5. des. 2026" (old public SMS: "%d. %b %Y") */
+function fmtDateShort(date) {
+  const { y, m, d } = dateParts(date);
+  return d + ". " + MONTHS_SHORT[m - 1] + " " + y;
+}
+/** "5. desember" (old admin SMS: MONTH_DAY_FORMAT) */
+function fmtMonthDay(date) {
+  const { m, d } = dateParts(date);
+  return d + ". " + MONTHS[m - 1];
+}
+
+const NO_REPLY = "(Denne SMSen kan ikke besvares)";
+const sms = {
+  publicConfirm: (firstName, date, start) =>
+    "Hei " + firstName + "! Bekrefter time: " + fmtDateShort(date) + " klokken " + start + ". Hjertelig velkommen. Hilsen InMed. " + NO_REPLY,
+  adminConfirm: (date, start) =>
+    "Hei! Bekrefter time: " + fmtMonthDay(date) + " klokken " + start + ". Hjertelig velkommen. Hilsen InMed. " + NO_REPLY,
+  cancel: (date, start) =>
+    "Hei! Bekrefter at din time: " + fmtMonthDay(date) + " klokken " + start + " har blitt avbestilt. Hilsen InMed. " + NO_REPLY,
+};
+
+/**
+ * Send SMS via GatewayAPI (sender "InMed", Norwegian numbers). Returns true on success.
+ * Without GATEWAYAPI_TOKEN (local dev) the message is only logged.
+ */
+function sendSms(app, phone, message) {
+  const token = $os.getenv("GATEWAYAPI_TOKEN");
+  const msisdn = Number("47" + phone);
+  if (!token) {
+    app.logger().info("SMS (dry run, no GATEWAYAPI_TOKEN)", "msisdn", msisdn, "message", message);
+    return true;
+  }
+  try {
+    const res = $http.send({
+      url: "https://gatewayapi.com/rest/mtsms",
+      method: "POST",
+      headers: { Authorization: "Token " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ sender: "InMed", message, recipients: [{ msisdn }] }),
+      timeout: 15,
+    });
+    if (res.statusCode >= 200 && res.statusCode < 300) return true;
+    app.logger().error("SMS failed", "status", res.statusCode, "body", res.raw);
+  } catch (err) {
+    app.logger().error("SMS error", "error", String(err));
+  }
+  return false;
+}
+
+module.exports = {
+  SLOTS_SHORT,
+  SLOTS_LONG,
+  DATE_RE,
+  TIME_RE,
+  slotsFor,
+  conflicts,
+  bookingsOn,
+  publicDateError,
+  addMinutes,
+  normalizePhone,
+  findOrCreateCustomer,
+  sendSms,
+  sms,
+};

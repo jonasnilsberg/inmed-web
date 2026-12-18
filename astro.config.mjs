@@ -15,6 +15,7 @@ export default defineConfig({
     preact(),
     mdx(),
     sitemap({
+      filter: (page) => !page.includes("/admin"),
       i18n: { defaultLocale: "no", locales: { no: "nb-NO", en: "en" } },
     }),
   ],

@@ -14,6 +14,16 @@ pnpm dev     # Astro on :4321
 - `src/i18n/` — UI strings + localized route map. Norwegian at `/`, English at `/en`.
 - Pages are prerendered by default. Pages with live PocketBase data (prices, booking) use `export const prerender = false`.
 - `pocketbase/pb_hooks` — server logic (booking, SMS). `pb_migrations` — schema as code.
+- Browser talks to PocketBase via the same-origin proxy `/pb/api/*` (`src/pages/pb/[...path].ts`).
+
+## Booking
+Ported 1:1 from the old Django site. Public flow `/bestill-time` (`/en/booking`), staff calendar `/admin`.
+- Slots hardcoded 08–16 (lunch 12–13), type 1 = 60 min, 2 = 30 min, 3 = block (admin only). Public: Mon–Thu, from tomorrow, not in vacation.
+- Routes in `pocketbase/pb_hooks/booking.pb.js`, logic in `pb_hooks/lib/booking.js`.
+- Staff login: create a record in the `staff` collection in the PocketBase dashboard.
+- Booking page notice (e.g. "Kurs uke 42"): `settings` collection in the dashboard.
+- Without `GATEWAYAPI_TOKEN`, SMS are only logged (PocketBase dashboard → Logs).
+- PocketBase runs with `TZ=Europe/Oslo`; dates/times are stored as local `YYYY-MM-DD` / `HH:MM` text.
 
 ## Env
 | Var | Service | Notes |

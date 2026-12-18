@@ -1,0 +1,53 @@
+---
+import "@/styles/global.css";
+import { Image } from "astro:assets";
+import logo from "@/assets/brand/logo-color.png";
+import AdminApp from "@/components/admin/AdminApp";
+---
+
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>Bookingoversikt – InMed</title>
+  </head>
+  <body class="min-h-dvh bg-paper font-sans text-forest-950 antialiased">
+    <header class="border-b border-line">
+      <div class="mx-auto flex h-16 max-w-7xl items-center px-4 sm:px-6">
+        <a href="/"><Image src={logo} alt="InMed" class="h-10 w-auto" widths={[120, 240]} sizes="120px" /></a>
+      </div>
+    </header>
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <AdminApp client:only="preact" />
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  .admin-calendar {
+    --fc-border-color: var(--color-line);
+    --fc-page-bg-color: var(--color-paper);
+    --fc-neutral-bg-color: var(--color-sand);
+    --fc-today-bg-color: color-mix(in srgb, var(--color-sage-100) 60%, transparent);
+    --fc-button-bg-color: var(--color-forest-900);
+    --fc-button-border-color: var(--color-forest-900);
+    --fc-button-hover-bg-color: var(--color-forest-950);
+    --fc-button-hover-border-color: var(--color-forest-950);
+    --fc-button-active-bg-color: var(--color-clay-600);
+    --fc-button-active-border-color: var(--color-clay-600);
+    --fc-now-indicator-color: var(--color-clay-600);
+    --fc-highlight-color: color-mix(in srgb, var(--color-clay-500) 25%, transparent);
+    font-size: 0.9rem;
+  }
+  .admin-calendar .fc-toolbar-title { font-family: var(--font-serif); font-size: 1.5rem; text-transform: capitalize; }
+  .admin-calendar .fc-button { border-radius: 999px; padding: 0.4rem 0.9rem; text-transform: capitalize; }
+  .admin-calendar .fc-button-group > .fc-button { border-radius: 0; }
+  .admin-calendar .fc-button-group > .fc-button:first-child { border-radius: 999px 0 0 999px; }
+  .admin-calendar .fc-button-group > .fc-button:last-child { border-radius: 0 999px 999px 0; }
+  .admin-calendar .fc-timegrid-slot { height: 2.75rem; }
+  .admin-calendar .fc-event { cursor: pointer; border-radius: 0.4rem; }
+  .admin-calendar a { color: inherit; }
+</style>

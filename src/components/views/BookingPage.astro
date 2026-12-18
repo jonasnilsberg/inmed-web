@@ -1,0 +1,20 @@
+---
+import type { Lang } from "@/i18n/ui";
+import { localePath } from "@/i18n/utils";
+import { bookingCopy } from "@/i18n/booking";
+import PageHeader from "@/components/PageHeader.astro";
+import Container from "@/components/ui/Container.astro";
+import BookingFlow from "@/components/booking/BookingFlow";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = bookingCopy[lang];
+---
+
+<PageHeader eyebrow={lang === "no" ? "Timebestilling" : "Booking"} title={c.title} intro={c.intro} />
+
+<section class="pb-24">
+  <Container>
+    <BookingFlow client:load lang={lang} homeHref={localePath("/", lang)} />
+  </Container>
+</section>
