@@ -30,6 +30,9 @@ const c = {
   book: no ? "Bestill time på nett" : "Book online",
 };
 const dl = "divide-y divide-line border-y border-line";
+const { lat, lng } = clinic.geo;
+const d = 0.006;
+const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - d * 2},${lat - d},${lng + d * 2},${lat + d}&layer=mapnik&marker=${lat},${lng}`;
 ---
 
 <PageHeader eyebrow={t("contact.eyebrow")} title={c.title} intro={c.intro} />
@@ -84,6 +87,15 @@ const dl = "divide-y divide-line border-y border-line";
       <ul class="mt-6 flex gap-6 text-muted">
         {clinic.social.map((s) => <li><a href={s.href} target="_blank" rel="noopener" class="hover:text-forest-950">{s.name}</a></li>)}
       </ul>
+    </div>
+  </Container>
+</section>
+
+<section class="pb-24">
+  <Container>
+    <div class="overflow-hidden rounded-[2rem] border border-line">
+      <iframe src={mapSrc} title={no ? "Kart over InMed, Nedre Vikan 2C, Hitra" : "Map of InMed, Nedre Vikan 2C, Hitra"}
+        loading="lazy" class="block h-[420px] w-full grayscale-[30%]" referrerpolicy="no-referrer"></iframe>
     </div>
   </Container>
 </section>

@@ -1,7 +1,8 @@
 import type { Lang } from "@/i18n/ui";
 
 /**
- * Price list. Source: inmed.no/våre-tjenester/?les=priser ("Nye priser fra 1. september 2026"),
+ * Price list. Source: inmed.no priser ("Nye priser fra 1. september 2026"); where the older
+ * per-service pages listed extra items or higher prices, those are included (owner decision),
  * plus kosthold + tester pages. Will move to PocketBase so prices can be edited without a deploy.
  * `price: null` = price on request.
  */
@@ -18,21 +19,24 @@ export const priceGroups: PriceGroup[] = [
     title: t("Legepraksis", "Medical practice"),
     validFrom: t("Gjeldende fra 1. september 2026", "Valid from 1 September 2026"),
     items: [
+      i("Legetime inntil 60 minutter", "GP appointment up to 60 minutes", "2 250"),
       i("Legetime inntil 30 minutter (oppfølging av kjente og/eller enkle problemstillinger)", "GP appointment up to 30 minutes (follow-up of known and/or simple issues)", "1 050"),
       i("Legetime inntil 15 minutter (enkle problemstillinger, f.eks. nyoppståtte infeksjoner)", "GP appointment up to 15 minutes (simple issues, e.g. new infections)", "600"),
       i("Behandlingstime", "Treatment appointment", "1 050"),
       i("Telefonkonsultasjon (inntil 30 min: 1 050)", "Phone consultation (up to 30 min: 1 050)", "400"),
       i("Førerkortattest", "Driving licence certificate", "1 250"),
+      i("Enkle attester", "Simple certificates", "550"),
     ],
   },
   {
     id: "legepraksis-tillegg",
     title: t("Tillegg", "Additional charges"),
     items: [
+      i("EKG", "ECG", "350"),
       i("Lungefunksjonstest", "Lung function test", "350"),
       i("Ultralydundersøkelse", "Ultrasound examination", "300–700"),
       i("Hurtigtester (urinstix/CRP/HbA1c)", "Rapid tests (urine dipstick/CRP/HbA1c)", "50–150"),
-      i("Prøver for innsending", "Samples sent to lab", "250"),
+      i("Prøver for innsending", "Samples sent to lab", "300"),
       i("Injeksjoner", "Injections", "150–500"),
       i("Henvisning", "Referral", "200–500"),
       i("Resept faste medisiner (ved behov: 400)", "Prescription, regular medication (as needed: 400)", "250"),

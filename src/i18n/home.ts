@@ -102,7 +102,7 @@ export const home: Record<Lang, {
       items: [
         "Vi har ikke øyeblikkelig hjelp. Telefonnummer til legevakt er 116 117.",
         "Sykemeldinger vurderes kun for faste pasienter og pasienter i et behandlingsforløp med fokus på funksjonell medisin.",
-        "Telefontid mandag–torsdag 08.00–15.00. Vi har stengt fredager.",
+        "Telefontid mandag–torsdag 08.00–15.00, fredag 09.00–12.00.",
       ],
       cta: "Bestill time",
     },
@@ -181,7 +181,7 @@ export const home: Record<Lang, {
       items: [
         "We do not provide emergency care. The out-of-hours service number is 116 117.",
         "Sick leave is only assessed for regular patients and patients in a functional medicine treatment programme.",
-        "Phone hours Monday–Thursday 08:00–15:00. Closed on Fridays.",
+        "Phone hours Monday–Thursday 08:00–15:00, Friday 09:00–12:00.",
       ],
       cta: "Book appointment",
     },
