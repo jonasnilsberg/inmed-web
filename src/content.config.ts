@@ -12,6 +12,8 @@ const blog = defineCollection({
       pubDate: z.coerce.date(),
       cover: image().optional(),
       draft: z.boolean().default(false),
+      // URL (shown as domain) or plain-text citation
+      sources: z.array(z.string()).default([]),
     }),
 });
 
