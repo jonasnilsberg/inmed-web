@@ -11,9 +11,9 @@ export function useT(lang: Lang) {
 /** Localized route segments, keyed by canonical (Norwegian) path */
 const routes: Record<string, Partial<Record<Lang, string>>> = {
   "/blogg": { en: "/blog" },
-  "/om-oss": { en: "/about" },
+  "/om-inmed": { en: "/about" },
   "/bestill-time": { en: "/booking" },
-  "/kontakt": { en: "/contact" },
+  "/kontakt-oss": { en: "/contact" },
 };
 
 /** Build a localized path from a canonical Norwegian path */

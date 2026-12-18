@@ -26,7 +26,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     {Object.entries(alternates).map(([l, path]) => (
       <link rel="alternate" hreflang={l === "no" ? "nb" : l} href={new URL(path, Astro.site)} />
     ))}
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
   </head>

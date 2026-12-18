@@ -1,16 +1,21 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* Design tokens — placeholders until new design is set */
+/* Design tokens — palette from old inmed.no CSS + logo. Refine in design phase. */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: ui-serif, Georgia, serif;
+  --font-sans: "Questrial", ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand-50: oklch(0.97 0.02 160);
-  --color-brand-500: oklch(0.6 0.1 160);
-  --color-brand-700: oklch(0.45 0.09 160);
-  --color-ink: oklch(0.22 0.01 250);
-  --color-paper: oklch(0.99 0 0);
+  --color-sage: #adb46e;      /* logo leaves */
+  --color-lime: #d6d769;      /* logo helix */
+  --color-taupe: #b8aea3;     /* logo helix, approx */
+  --color-slate: #58636e;     /* old site text/nav */
+  --color-teal: #43b1b0;      /* old site accent */
+
+  --color-brand-50: #f6f7ee;
+  --color-brand-500: var(--color-sage);
+  --color-brand-700: #7d8447;
+  --color-ink: #2f353b;
+  --color-paper: #fdfdfb;
 
   --radius-card: 1rem;
 }
