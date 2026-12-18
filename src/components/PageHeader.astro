@@ -1,0 +1,41 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import Container from "./ui/Container.astro";
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+  image?: ImageMetadata;
+  imagePosition?: string;
+  crumbs?: { href: string; label: string }[];
+}
+const { eyebrow, title, intro, image, imagePosition = "center", crumbs = [] } = Astro.props;
+---
+
+<section class="pt-10 sm:pt-16 pb-12 sm:pb-16">
+  <Container>
+    {crumbs.length > 0 && (
+      <nav aria-label="Brødsmuler" class="mb-8 text-sm text-muted">
+        {crumbs.map((c, idx) => (
+          <>
+            <a href={c.href} class="hover:text-forest-950">{c.label}</a>
+            {idx < crumbs.length - 1 && <span class="mx-2 text-line">/</span>}
+          </>
+        ))}
+      </nav>
+    )}
+    <div class="max-w-3xl">
+      {eyebrow && <p class="text-sm font-medium uppercase tracking-[0.14em] text-sage-700 mb-4">{eyebrow}</p>}
+      <h1 class="text-[clamp(2.25rem,7vw,4rem)] leading-[1.05] font-light text-balance">{title}</h1>
+      {intro && <p class="mt-6 text-lg sm:text-xl leading-relaxed text-muted">{intro}</p>}
+    </div>
+  </Container>
+  {image && (
+    <Container class="mt-12">
+      <Image src={image} alt="" loading="eager" widths={[800, 1200, 1600]} sizes="(min-width: 1152px) 1152px, 100vw"
+        class="aspect-[16/9] sm:aspect-[21/8] w-full rounded-[2rem] object-cover" style={`object-position:${imagePosition}`} />
+    </Container>
+  )}
+</section>

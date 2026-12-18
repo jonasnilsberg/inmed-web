@@ -1,0 +1,89 @@
+---
+import { Image } from "astro:assets";
+import type { Lang } from "@/i18n/ui";
+import { useT, localePath } from "@/i18n/utils";
+import { clinic, phoneHours, openingHours } from "@/data/clinic";
+import coast from "@/assets/images/photos/untitled-8005155.jpg";
+import PageHeader from "@/components/PageHeader.astro";
+import Container from "@/components/ui/Container.astro";
+import Button from "@/components/ui/Button.astro";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const no = lang === "no";
+const c = {
+  title: no ? "Kontakt oss" : "Contact us",
+  intro: no
+    ? "Ta kontakt på e-post eller telefon dersom du ønsker time eller har spørsmål. Timer må forhåndsbestilles."
+    : "Get in touch by email or phone if you want an appointment or have questions. Appointments must be booked in advance.",
+  reach: no ? "Slik når du oss" : "How to reach us",
+  phone: no ? "Telefon" : "Phone",
+  email: no ? "E-post" : "Email",
+  phoneHours: no ? "Telefontid" : "Phone hours",
+  opening: no ? "Åpningstider" : "Opening hours",
+  visit: no ? "Besøksadresse" : "Visiting address",
+  map: no ? "Vis i kart" : "View on map",
+  emergency: no
+    ? "Vi har ikke legevakt eller øyeblikkelig hjelp. Ring legevakt på 116 117, eller 113 ved nødstilfeller."
+    : "We do not provide emergency or out-of-hours care. Call 116 117 for the out-of-hours service, or 113 in an emergency.",
+  book: no ? "Bestill time på nett" : "Book online",
+};
+const dl = "divide-y divide-line border-y border-line";
+---
+
+<PageHeader eyebrow={t("contact.eyebrow")} title={c.title} intro={c.intro} />
+
+<section class="pb-24">
+  <Container class="grid gap-12 lg:grid-cols-12">
+    <div class="lg:col-span-7 space-y-14">
+      <div class="grid gap-6 sm:grid-cols-2">
+        <a href={clinic.phone.href} class="group rounded-card bg-sand p-8 hover:bg-sage-100 transition-colors">
+          <p class="text-sm font-medium uppercase tracking-[0.14em] text-sage-700">{c.phone}</p>
+          <p class="mt-3 font-serif text-3xl group-hover:text-clay-700 transition-colors">{clinic.phone.display}</p>
+        </a>
+        <a href={`mailto:${clinic.email}`} class="group rounded-card bg-sand p-8 hover:bg-sage-100 transition-colors">
+          <p class="text-sm font-medium uppercase tracking-[0.14em] text-sage-700">{c.email}</p>
+          <p class="mt-3 font-serif text-3xl group-hover:text-clay-700 transition-colors">{clinic.email}</p>
+        </a>
+      </div>
+
+      <div class="grid gap-12 sm:grid-cols-2">
+        <div>
+          <h2 class="text-2xl mb-4">{c.phoneHours}</h2>
+          <dl class={dl}>
+            {phoneHours.map((row) => (
+              <div class="flex justify-between gap-4 py-3"><dt>{row.day[lang]}</dt><dd class="tabular-nums text-forest-950">{row.hours[lang]}</dd></div>
+            ))}
+          </dl>
+        </div>
+        <div>
+          <h2 class="text-2xl mb-4">{c.opening}</h2>
+          <dl class={dl}>
+            {openingHours.map((row) => (
+              <div class="flex justify-between gap-4 py-3"><dt>{row.day[lang]}</dt><dd class="tabular-nums text-forest-950">{row.hours[lang]}</dd></div>
+            ))}
+          </dl>
+        </div>
+      </div>
+
+      <p class="rounded-card border border-clay-500/40 bg-clay-500/5 p-5 text-forest-900">{c.emergency}</p>
+
+      <Button href={localePath("/bestill-time", lang)} size="lg">{c.book}</Button>
+    </div>
+
+    <div class="lg:col-span-5">
+      <div class="relative overflow-hidden rounded-[2rem]">
+        <Image src={coast} alt="" widths={[480, 800, 1100]} sizes="(min-width: 1024px) 40vw, 100vw" class="aspect-[4/5] w-full object-cover" />
+        <div class="absolute inset-x-4 bottom-4 rounded-card bg-paper p-6 shadow-soft">
+          <p class="text-sm font-medium uppercase tracking-[0.14em] text-sage-700">{c.visit}</p>
+          <p class="mt-2 font-serif text-2xl">{clinic.address.street}<br />{clinic.address.postal}</p>
+          <a href={clinic.mapHref} target="_blank" rel="noopener" class="mt-4 inline-block text-sm font-medium text-clay-700 hover:underline underline-offset-4">{c.map} →</a>
+        </div>
+      </div>
+      <ul class="mt-6 flex gap-6 text-muted">
+        {clinic.social.map((s) => <li><a href={s.href} target="_blank" rel="noopener" class="hover:text-forest-950">{s.name}</a></li>)}
+      </ul>
+    </div>
+  </Container>
+</section>

@@ -1,0 +1,10 @@
+---
+import Base from "@/layouts/Base.astro";
+import AboutPage from "@/components/views/AboutPage.astro";
+import { about } from "@/i18n/about";
+const { meta } = about.en;
+---
+
+<Base title={meta.title} description={meta.description} alternates={{ no: "/om-inmed", en: "/en/about" }}>
+  <AboutPage lang="en" />
+</Base>

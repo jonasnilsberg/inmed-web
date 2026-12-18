@@ -1,0 +1,22 @@
+---
+import { Image } from "astro:assets";
+import type { Lang } from "@/i18n/ui";
+import { localePath } from "@/i18n/utils";
+import { serviceSlug, type Service } from "@/lib/services";
+
+interface Props { items: Service[]; lang: Lang; columns?: 3 | 4 }
+const { items, lang, columns = 4 } = Astro.props;
+---
+
+<div class:list={["grid gap-x-6 gap-y-12 sm:grid-cols-2", columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"]}>
+  {items.map((s) => (
+    <a href={localePath(`/tjenester/${serviceSlug(s)}`, lang)} class="group block">
+      <div class="overflow-hidden rounded-card">
+        <Image src={s.data.image} alt="" widths={[400, 800]} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+          class="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+      </div>
+      <h3 class="mt-5 text-2xl group-hover:text-clay-700 transition-colors">{s.data.title}</h3>
+      <p class="mt-2 text-muted leading-relaxed line-clamp-3">{s.data.description}</p>
+    </a>
+  ))}
+</div>

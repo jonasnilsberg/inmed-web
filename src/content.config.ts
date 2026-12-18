@@ -15,4 +15,18 @@ const blog = defineCollection({
     }),
 });
 
-export const collections = { blog };
+// Service pages: src/content/services/<lang>/<slug>.mdx (tests nested under tester/)
+const services = defineCollection({
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/services" }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      image: image(),
+      imagePosition: z.string().default("center"),
+      order: z.number().default(99),
+      prices: z.array(z.string()).default([]),
+    }),
+});
+
+export const collections = { blog, services };

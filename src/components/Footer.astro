@@ -4,12 +4,11 @@ import { useT } from "@/i18n/utils";
 import type { Lang } from "@/i18n/ui";
 import logo from "@/assets/brand/logo-color-on-dark.png";
 import Container from "./ui/Container.astro";
+import { clinic, phoneHours } from "@/data/clinic";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useT(lang);
-// TODO: phone hours from PocketBase
-const phoneHours = lang === "no" ? ["Mandag–torsdag 08.00–15.00", "Stengt fredager"] : ["Monday–Thursday 08:00–15:00", "Closed Fridays"];
 ---
 
 <footer class="bg-forest-950 text-sage-100/80 pt-20 pb-32 lg:pb-12">
@@ -21,17 +20,18 @@ const phoneHours = lang === "no" ? ["Mandag–torsdag 08.00–15.00", "Stengt fr
       <div>
         <h3 class="font-sans text-xs font-medium uppercase tracking-[0.14em] text-sage-300 mb-4">{t("footer.contact")}</h3>
         <ul class="space-y-2">
-          <li><a href="tel:+4790190189" class="hover:text-paper">+47 901 90 189</a></li>
-          <li><a href="mailto:post@inmed.no" class="hover:text-paper">post@inmed.no</a></li>
+          <li><a href={clinic.phone.href} class="hover:text-paper">{clinic.phone.display}</a></li>
+          <li><a href={`mailto:${clinic.email}`} class="hover:text-paper">{clinic.email}</a></li>
+          {clinic.social.map((s) => <li><a href={s.href} target="_blank" rel="noopener" class="hover:text-paper">{s.name}</a></li>)}
         </ul>
       </div>
       <div>
         <h3 class="font-sans text-xs font-medium uppercase tracking-[0.14em] text-sage-300 mb-4">{t("footer.address")}</h3>
-        <p>Nedre Vikan 2C<br />7240 Hitra</p>
+        <p>{clinic.address.street}<br />{clinic.address.postal}</p>
       </div>
       <div>
         <h3 class="font-sans text-xs font-medium uppercase tracking-[0.14em] text-sage-300 mb-4">{t("footer.phoneHours")}</h3>
-        <ul class="space-y-2">{phoneHours.map((l) => <li>{l}</li>)}</ul>
+        <ul class="space-y-2">{phoneHours.map((r) => <li>{r.day[lang]}: {r.hours[lang]}</li>)}</ul>
       </div>
     </div>
     <div class="mt-16 pt-8 border-t border-sage-100/10 flex flex-col sm:flex-row gap-4 justify-between text-sm text-sage-100/60">

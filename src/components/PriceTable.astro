@@ -1,0 +1,35 @@
+---
+import type { Lang } from "@/i18n/ui";
+import type { PriceGroup } from "@/data/prices";
+
+interface Props { groups: PriceGroup[]; lang: Lang; compact?: boolean }
+const { groups, lang, compact = false } = Astro.props;
+const onRequest = lang === "no" ? "Pris på forespørsel" : "Price on request";
+const fmt = (p: string | null) => (p === null ? onRequest : `kr ${p}`);
+---
+
+<div class:list={["space-y-12", compact && "space-y-8"]}>
+  {groups.map((g) => (
+    <div id={g.id} class="scroll-mt-28">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+        <h3 class="text-2xl">{g.title[lang]}</h3>
+        {g.validFrom && <p class="text-sm text-muted">{g.validFrom[lang]}</p>}
+      </div>
+      <dl class="divide-y divide-line border-y border-line">
+        {g.items.map((it) => (
+          <div class="flex items-baseline justify-between gap-6 py-3.5">
+            <dt class="text-forest-900">{it.label[lang]}</dt>
+            <dd class:list={["shrink-0 tabular-nums text-right", it.price === null ? "text-sm text-muted" : "font-medium text-forest-950"]}>
+              {fmt(it.price)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {g.notes && (
+        <ul class="mt-4 space-y-2 text-sm text-muted">
+          {g.notes.map((n) => <li>{n[lang]}</li>)}
+        </ul>
+      )}
+    </div>
+  ))}
+</div>
