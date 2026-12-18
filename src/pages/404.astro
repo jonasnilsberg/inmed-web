@@ -1,0 +1,47 @@
+---
+import Base from "@/layouts/Base.astro";
+import Container from "@/components/ui/Container.astro";
+import Button from "@/components/ui/Button.astro";
+---
+
+<Base title="Fant ikke siden" description="Siden finnes ikke." noindex>
+  <section class="py-24 sm:py-32">
+    <Container size="narrow">
+      <p class="text-sm font-medium uppercase tracking-[0.14em] text-sage-700">404</p>
+
+      <div data-lang="no">
+        <h1 class="mt-5 text-[clamp(2.25rem,7vw,3.75rem)] leading-[1.05] font-light">Vi fant ikke siden</h1>
+        <p class="mt-6 text-lg leading-relaxed text-muted">
+          Siden kan ha blitt flyttet eller slettet etter at nettsiden ble fornyet. Prøv forsiden eller artiklene, eller ring oss på 901 90 189.
+        </p>
+        <div class="mt-10 flex flex-wrap gap-3">
+          <Button href="/" size="lg">Til forsiden</Button>
+          <Button href="/blogg" variant="secondary" size="lg">Artikler</Button>
+          <Button href="/bestill-time" variant="secondary" size="lg">Bestill time</Button>
+        </div>
+      </div>
+
+      <div data-lang="en" hidden>
+        <h1 class="mt-5 text-[clamp(2.25rem,7vw,3.75rem)] leading-[1.05] font-light">Page not found</h1>
+        <p class="mt-6 text-lg leading-relaxed text-muted">
+          The page may have moved or been removed when the website was updated. Try the home page or our articles, or call us on +47 901 90 189.
+        </p>
+        <div class="mt-10 flex flex-wrap gap-3">
+          <Button href="/en" size="lg">Home</Button>
+          <Button href="/en/blog" variant="secondary" size="lg">Articles</Button>
+          <Button href="/en/booking" variant="secondary" size="lg">Book appointment</Button>
+        </div>
+      </div>
+    </Container>
+  </section>
+</Base>
+
+<script is:inline>
+  // One static 404 serves both languages: show English under /en
+  if (location.pathname === "/en" || location.pathname.startsWith("/en/")) {
+    document.documentElement.lang = "en";
+    document.title = "Page not found | InMed";
+    document.querySelector('[data-lang="no"]').hidden = true;
+    document.querySelector('[data-lang="en"]').hidden = false;
+  }
+</script>
