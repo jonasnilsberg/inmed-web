@@ -6,6 +6,7 @@ export const ui = {
   no: {
     "nav.home": "Hjem",
     "nav.services": "Tjenester",
+    "nav.prices": "Priser",
     "nav.about": "Om InMed",
     "nav.blog": "Artikler",
     "nav.booking": "Bestill time",
@@ -36,6 +37,7 @@ export const ui = {
   en: {
     "nav.home": "Home",
     "nav.services": "Services",
+    "nav.prices": "Prices",
     "nav.about": "About InMed",
     "nav.blog": "Articles",
     "nav.booking": "Book appointment",

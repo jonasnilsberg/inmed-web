@@ -63,7 +63,7 @@ const prices = getPriceGroups(entry.data.prices);
           <div class="lg:sticky lg:top-28 rounded-card bg-sand p-6 sm:p-8">
             <p class="text-sm font-medium uppercase tracking-[0.14em] text-sage-700 mb-6">{t("services.prices")}</p>
             <PriceTable groups={prices} lang={lang} compact />
-            <a href={localePath("/tjenester/priser", lang)} class="mt-8 inline-block text-sm font-medium text-clay-700 hover:underline underline-offset-4">
+            <a href={localePath("/priser", lang)} class="mt-8 inline-block text-sm font-medium text-clay-700 hover:underline underline-offset-4">
               {t("services.allPrices")} →
             </a>
           </div>

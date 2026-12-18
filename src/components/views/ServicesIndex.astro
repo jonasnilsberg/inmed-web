@@ -6,7 +6,6 @@ import PageHeader from "@/components/PageHeader.astro";
 import ServiceCards from "@/components/ServiceCards.astro";
 import BookingCta from "@/components/BookingCta.astro";
 import Container from "@/components/ui/Container.astro";
-import Button from "@/components/ui/Button.astro";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -14,15 +13,12 @@ const t = useT(lang);
 const services = topLevel(await getServices(lang));
 ---
 
-<PageHeader eyebrow={t("services.eyebrow")} title={t("services.title")} intro={t("services.intro")} />
+<PageHeader eyebrow={t("services.eyebrow")} title={t("services.title")} intro={t("services.intro")}
+  link={{ href: localePath("/priser", lang), label: t("services.allPrices") }} />
 
 <section class="pb-24">
   <Container>
     <ServiceCards items={services} lang={lang} columns={3} />
-    <div class="mt-16 border-t border-line pt-10 flex flex-wrap items-center justify-between gap-4">
-      <p class="font-serif text-2xl">{t("services.prices")}</p>
-      <Button href={localePath("/tjenester/priser", lang)} variant="secondary">{t("services.allPrices")}</Button>
-    </div>
   </Container>
 </section>
 

@@ -26,6 +26,8 @@ export default defineConfig({
   vite: { plugins: [tailwindcss()] },
   // Old Wagtail URLs -> new routes (keep links + search rankings)
   redirects: {
+    "/tjenester/priser": "/priser",
+    "/en/services/prices": "/en/prices",
     "/våre-tjenester": "/tjenester",
     "/våre-tjenester/funksjonell-medisin": "/tjenester/funksjonell-medisin",
     "/våre-tjenester/kosthold": "/tjenester/kosthold",
