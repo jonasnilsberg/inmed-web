@@ -11,7 +11,7 @@ const { lang } = Astro.props;
 const c = bookingCopy[lang];
 ---
 
-<PageHeader eyebrow={lang === "no" ? "Timebestilling" : "Booking"} title={c.title} intro={c.intro} />
+<PageHeader eyebrow={{ no: "Timebestilling", en: "Booking", de: "Terminbuchung" }[lang]} title={c.title} intro={c.intro} />
 
 <section class="pb-24">
   <Container>

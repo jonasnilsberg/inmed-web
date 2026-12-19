@@ -12,7 +12,7 @@ const { lang } = Astro.props;
 const t = useT(lang);
 ---
 
-<PageHeader eyebrow={lang === "no" ? "Prisliste" : "Price list"} title={t("prices.title")} intro={t("prices.intro")} />
+<PageHeader eyebrow={{ no: "Prisliste", en: "Price list", de: "Preisliste" }[lang]} title={t("prices.title")} intro={t("prices.intro")} />
 
 <section class="pb-24">
   <Container class="grid gap-12 lg:grid-cols-12">

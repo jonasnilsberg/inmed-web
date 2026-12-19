@@ -1,0 +1,9 @@
+---
+import Base from "@/layouts/Base.astro";
+import PrivacyPage from "@/components/views/PrivacyPage.astro";
+import { alternatesFor } from "@/i18n/utils";
+---
+
+<Base title="Datenschutzerklärung" description="Wie InMed personenbezogene Daten bei der Terminbuchung und Nutzung von inmed.no verarbeitet." alternates={alternatesFor("/personvern")}>
+  <PrivacyPage lang="de" />
+</Base>

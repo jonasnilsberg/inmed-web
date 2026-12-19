@@ -2,10 +2,10 @@ import type { ImageMetadata } from "astro";
 import type { Lang } from "./ui";
 import berit from "@/assets/images/photos/berit-nilsberg.jpg";
 import clinicTea from "@/assets/images/photos/clinic-tea.jpg";
-import appointment from "@/assets/images/photos/appointment-book-blur-care-40568.jpg";
-import salad from "@/assets/images/photos/salad-2756467.jpg";
-import acupuncture from "@/assets/images/photos/acupuncture-2277444.jpg";
-import balance from "@/assets/images/photos/balance-1372677.jpg";
+import appointment from "@/assets/images/services/legepraksis.svg";
+import salad from "@/assets/images/services/kosthold.svg";
+import acupuncture from "@/assets/images/services/akupunktur.svg";
+import balance from "@/assets/images/services/mindfulness.svg";
 import urine from "@/assets/images/photos/128377.jpg";
 import other from "@/assets/images/photos/ultrasound-scan.jpg";
 import stool from "@/assets/images/photos/stool-sample-in-lab-1296x728-header.jpg";
@@ -188,6 +188,87 @@ export const home: Record<Lang, {
         "Phone hours Monday–Thursday 08:00–15:00. Closed on Fridays.",
       ],
       cta: "Book appointment",
+    },
+  },
+  de: {
+    meta: {
+      title: "Arztpraxis auf Hitra",
+      description: "InMed ist eine Arztpraxis auf Hitra, Norwegen, die die Ursachen von Krankheiten behandelt – mit westlicher Medizin, funktioneller Medizin und traditioneller chinesischer Medizin.",
+    },
+    hero: {
+      eyebrow: "Arztpraxis auf Hitra",
+      title: "Wenn Symptombehandlung nicht ausreicht",
+      text: "Unser wichtigstes Ziel ist es, die Ursachen von Krankheiten zu behandeln – nicht nur die Symptome. Wir verbinden konventionelle westliche Medizin, funktionelle Medizin und traditionelle chinesische Medizin.",
+      secondary: "Unsere Leistungen",
+      cardTitle: "Praxis auf Hitra",
+      cardText: "Nedre Vikan 2C, 7240 Hitra",
+    },
+    berit: {
+      eyebrow: "Über die Ärztin",
+      name: "Berit Nilsberg",
+      role: "Ärztin und Geschäftsführerin",
+      paragraphs: [
+        "Berit arbeitet seit über 30 Jahren als Ärztin, davon 17 Jahre als Hausärztin in der Gemeinde Hitra. Dort sah sie, dass viele Patientinnen und Patienten vom Gesundheitssystem nicht ausreichend Hilfe bekommen – besonders Menschen mit chronischen Schmerzen, Erschöpfung, Darmbeschwerden und Entzündungen.",
+        "Um bessere Werkzeuge zu erhalten, absolvierte sie einen Master in traditioneller chinesischer Medizin sowie Ausbildungen in funktioneller Medizin und manueller Therapie. Durch die Verbindung westlicher und östlicher Methoden sollen Krankheiten sowohl behandelt als auch vorgebeugt werden.",
+      ],
+      credentials: [
+        "Fachärztin für Allgemeinmedizin",
+        "Master in traditioneller chinesischer Medizin, TU München",
+        "IFM Certified Practitioner (funktionelle Medizin)",
+        "Achtsamkeitstrainerin",
+      ],
+      more: "Mehr über InMed",
+    },
+    approach: {
+      eyebrow: "Unser Ansatz",
+      title: "Drei Richtungen, ein Ziel: die Ursache finden",
+      text: "Die Abklärung zugrunde liegender Ursachen, auslösender Faktoren und Ungleichgewichte im Körper bildet die Grundlage der Behandlung. Lebensstil und Ernährung stehen im Mittelpunkt.",
+      pillars: [
+        { title: "Westliche Medizin", text: "Reguläre Arzttermine zur Nachsorge und Behandlung bekannter oder neuer Beschwerden. Bei Bedarf Überweisung ins öffentliche und private Gesundheitswesen." },
+        { title: "Funktionelle Medizin", text: "Ein medizinischer Ansatz, der darauf abzielt, die zugrunde liegenden Ursachen von Krankheiten zu erkennen und zu behandeln." },
+        { title: "Traditionelle chinesische Medizin", text: "Akupunktur und östliche Behandlungsprinzipien mit jahrtausendealten Wurzeln." },
+      ],
+    },
+    visits: {
+      title: "Terminarten",
+      intro: "Neue Patientinnen und Patienten beginnen immer mit einer Erstuntersuchung. Danach folgen bei Bedarf kürzere Termine.",
+      first: "Erster Termin",
+      items: [
+        { duration: "60 Min.", title: "Erstuntersuchung", text: "Erster Termin zur Bestandsaufnahme und Abklärung." },
+        { duration: "30 Min.", title: "Folgetermin", text: "Regulärer Arzttermin, gynäkologische Untersuchung oder Ultraschall." },
+        { duration: "Nach Vereinbarung", title: "Begleitung bei Krankschreibung", text: "Einschließlich Folgegesprächen mit NAV (norwegische Arbeits- und Sozialverwaltung)." },
+      ],
+    },
+    services: {
+      eyebrow: "Leistungen",
+      title: "Was wir anbieten",
+      items: [
+        { title: "Arztpraxis", text: "Westliche und östliche Medizin sowie funktionelle Medizin.", href: "/tjenester/funksjonell-medisin", image: appointment },
+        { title: "Ernährung", text: "Mit der richtigen, hochwertigen Ernährung lassen sich viele Krankheiten vorbeugen und behandeln.", href: "/tjenester/kosthold", image: salad },
+        { title: "Akupunktur", text: "Bei Schmerzen, Allergien, Schlafstörungen, Nebenhöhlen- und Verdauungsbeschwerden.", href: "/tjenester/akupunktur", image: acupuncture },
+        { title: "Achtsamkeit", text: "Mindfulness – ein anerkanntes Werkzeug zur Stressbewältigung.", href: "/tjenester/mindfulness", image: balance },
+      ],
+    },
+    tests: {
+      eyebrow: "Tests",
+      title: "Gründliche Abklärung",
+      intro: "Wir nutzen eine breite Auswahl an Tests, um zu verstehen, was im Körper vor sich geht.",
+      items: [
+        { title: "Blutuntersuchungen", text: "Tests aus venösem oder kapillärem Blut.", href: "/tjenester/tester/blodprover", image: blood },
+        { title: "Stuhlproben", text: "Untersuchung von Darm und Darmflora.", href: "/tjenester/tester/avforingsprover", image: stool },
+        { title: "Urinproben", text: "Unter anderem werden organische Säuren im Urin getestet.", href: "/tjenester/tester/urinprover", image: urine },
+        { title: "Weitere Tests", text: "Übersicht über weitere Tests und Analysen.", href: "/tjenester/tester/andre-tester", image: other },
+      ],
+    },
+    articles: { eyebrow: "Artikel", title: "Mehr über funktionelle Medizin", all: "Alle Artikel" },
+    info: {
+      title: "Gut zu wissen",
+      items: [
+        "Wir bieten keine Notfallversorgung an. Der ärztliche Bereitschaftsdienst (legevakt) ist unter 116 117 erreichbar.",
+        "Krankschreibungen werden nur für feste Patientinnen und Patienten sowie für Personen in einer Behandlung mit Schwerpunkt funktionelle Medizin geprüft.",
+        "Telefonzeiten Montag–Donnerstag 08:00–15:00 Uhr. Freitags geschlossen.",
+      ],
+      cta: "Termin buchen",
     },
   },
 };

@@ -1,0 +1,24 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getImage } from "astro:assets";
+import type { Lang } from "@/i18n/ui";
+import Base from "@/layouts/Base.astro";
+import BlogPost from "@/components/BlogPost.astro";
+import { articleJsonLd } from "@/data/jsonld";
+
+interface Props { post: CollectionEntry<"blog">; lang: Lang; alternates: Partial<Record<Lang, string>> }
+const { post, lang, alternates } = Astro.props;
+const cover = post.data.cover && (await getImage({ src: post.data.cover, width: 1200, height: 630, fit: "cover", format: "jpg" }));
+const ld = articleJsonLd({
+  title: post.data.title,
+  description: post.data.description,
+  url: new URL(alternates[lang]!, Astro.site).href,
+  image: cover ? new URL(cover.src, Astro.site).href : "",
+  published: post.data.pubDate,
+  lang,
+});
+---
+
+<Base title={post.data.title} description={post.data.description} image={post.data.cover} ogType="article" jsonLd={[ld]} alternates={alternates}>
+  <BlogPost post={post} />
+</Base>

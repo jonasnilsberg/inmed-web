@@ -1,38 +1,9 @@
 ---
-import { getCollection } from "astro:content";
-import Base from "@/layouts/Base.astro";
-import BlogPost from "@/components/BlogPost.astro";
-import { getImage } from "astro:assets";
-import { articleJsonLd } from "@/data/jsonld";
+import BlogPostRoute from "@/components/views/BlogPostRoute.astro";
+import { blogPaths } from "@/lib/blog";
 
-export async function getStaticPaths() {
-  const posts = await getCollection("blog", (p) => p.id.startsWith("no/") && !p.data.draft);
-  const en = new Set((await getCollection("blog", (p) => p.id.startsWith("en/"))).map((p) => p.id.slice(3)));
-  return posts.map((post) => {
-    const slug = post.id.slice(3);
-    return { params: { slug }, props: { post, hasEn: en.has(slug) } };
-  });
-}
-const { post, hasEn } = Astro.props;
-const slug = post.id.slice(3);
-const cover = post.data.cover && (await getImage({ src: post.data.cover, width: 1200, height: 630, fit: "cover", format: "jpg" }));
-const ld = articleJsonLd({
-  title: post.data.title,
-  description: post.data.description,
-  url: new URL(`/blogg/${slug}`, Astro.site).href,
-  image: cover ? new URL(cover.src, Astro.site).href : "",
-  published: post.data.pubDate,
-  lang: "no",
-});
+export const getStaticPaths = () => blogPaths("no");
+const { post, alternates } = Astro.props;
 ---
 
-<Base
-  title={post.data.title}
-  description={post.data.description}
-  image={post.data.cover}
-  ogType="article"
-  jsonLd={[ld]}
-  alternates={{ no: `/blogg/${slug}`, ...(hasEn && { en: `/en/blog/${slug}` }) }}
->
-  <BlogPost post={post} />
-</Base>
+<BlogPostRoute post={post} lang="no" alternates={alternates} />

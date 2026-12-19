@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { useT, localePath } from "@/i18n/utils";
-import type { Lang } from "@/i18n/ui";
+import { languages, type Lang } from "@/i18n/ui";
 import logo from "@/assets/brand/logo-color.png";
 import Container from "./ui/Container.astro";
 import Button from "./ui/Button.astro";
@@ -12,8 +12,7 @@ interface Props {
 }
 const { lang, alternates } = Astro.props;
 const t = useT(lang);
-const other: Lang = lang === "no" ? "en" : "no";
-const otherHref = alternates[other] ?? localePath("/", other);
+const switcher = (Object.keys(languages) as Lang[]).map((l) => ({ l, href: alternates[l] ?? localePath("/", l), name: languages[l] }));
 const bookingHref = localePath("/bestill-time", lang);
 const links = [
   ["/tjenester", t("nav.services")],
@@ -44,7 +43,12 @@ const current = Astro.url.pathname.replace(/\/$/, "");
     </nav>
 
     <div class="hidden lg:flex items-center gap-5">
-      <a href={otherHref} hreflang={other} class="text-xs font-medium uppercase tracking-widest text-muted hover:text-forest-950">{other}</a>
+      <ul class="flex items-center gap-3 text-xs font-medium uppercase tracking-widest">
+        {switcher.map(({ l, href, name }) => (
+          <li><a href={href} hreflang={l} lang={l} title={name} data-lang-switch={l} aria-current={l === lang ? "true" : undefined}
+            class="text-muted hover:text-forest-950 aria-[current]:text-forest-950 aria-[current]:underline underline-offset-4 decoration-clay-500">{l}</a></li>
+        ))}
+      </ul>
       <Button href={bookingHref}>{t("nav.booking")}</Button>
     </div>
 
@@ -66,7 +70,12 @@ const current = Astro.url.pathname.replace(/\/$/, "");
       </nav>
       <div class="mt-10 flex items-center justify-between">
         <Button href={bookingHref} size="lg">{t("nav.booking")}</Button>
-        <a href={otherHref} hreflang={other} class="text-sm font-medium uppercase tracking-widest text-muted">{other}</a>
+        <ul class="flex items-center gap-4 text-sm font-medium uppercase tracking-widest">
+          {switcher.map(({ l, href, name }) => (
+            <li><a href={href} hreflang={l} lang={l} title={name} data-lang-switch={l} aria-current={l === lang ? "true" : undefined}
+              class="text-muted aria-[current]:text-forest-950 aria-[current]:underline underline-offset-4 decoration-clay-500">{l}</a></li>
+          ))}
+        </ul>
       </div>
     </Container>
   </div>
@@ -76,3 +85,12 @@ const current = Astro.url.pathname.replace(/\/$/, "");
 {!current.startsWith(bookingHref) && <div class="lg:hidden fixed inset-x-0 bottom-0 z-30 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-paper via-paper/90 to-transparent">
   <Button href={bookingHref} size="lg" class="w-full shadow-soft">{t("nav.booking")}</Button>
 </div>}
+
+<script>
+  // Remember an explicit language choice; "/" uses it instead of the browser language
+  document.querySelectorAll<HTMLAnchorElement>("[data-lang-switch]").forEach((a) =>
+    a.addEventListener("click", () => {
+      document.cookie = `lang=${a.dataset.langSwitch}; path=/; max-age=31536000; samesite=lax`;
+    }),
+  );
+</script>

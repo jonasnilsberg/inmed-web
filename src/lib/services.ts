@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import type { Lang } from "@/i18n/ui";
+import { languages, type Lang } from "@/i18n/ui";
+import { localePath } from "@/i18n/utils";
 
 export type Service = CollectionEntry<"services">;
 
@@ -17,13 +18,15 @@ export const topLevel = (all: Service[]) => all.filter((s) => !serviceSlug(s).in
 export const childrenOf = (all: Service[], parent: string) =>
   all.filter((s) => serviceSlug(s).startsWith(`${parent}/`));
 
-/** Static paths for /tjenester/[...slug] or /en/services/[...slug] */
+/** Static paths for a localized /tjenester/[...slug] route, with hreflang alternates */
 export async function servicePaths(lang: Lang) {
   const all = await getServices(lang);
-  const other = lang === "no" ? "en" : "no";
-  const otherSlugs = new Set((await getServices(other)).map(serviceSlug));
-  return all.map((entry) => ({
-    params: { slug: serviceSlug(entry) },
-    props: { entry, hasOther: otherSlugs.has(serviceSlug(entry)) },
-  }));
+  const langs = (Object.keys(languages) as Lang[]).filter((l) => l !== lang);
+  const slugs = await Promise.all(langs.map(async (l) => [l, new Set((await getServices(l)).map(serviceSlug))] as const));
+  return all.map((entry) => {
+    const slug = serviceSlug(entry);
+    const alternates: Partial<Record<Lang, string>> = { [lang]: localePath(`/tjenester/${slug}`, lang) };
+    for (const [l, s] of slugs) if (s.has(slug)) alternates[l] = localePath(`/tjenester/${slug}`, l);
+    return { params: { slug }, props: { entry, alternates } };
+  });
 }

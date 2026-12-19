@@ -4,11 +4,9 @@ import ServicePage from "@/components/views/ServicePage.astro";
 import { servicePaths } from "@/lib/services";
 
 export const getStaticPaths = () => servicePaths("no");
-const { entry, hasOther } = Astro.props;
-const slug = Astro.params.slug;
+const { entry, alternates } = Astro.props;
 ---
 
-<Base title={entry.data.title} description={entry.data.description} image={entry.data.image}
-  alternates={{ no: `/tjenester/${slug}`, ...(hasOther && { en: `/en/services/${slug}` }) }}>
+<Base title={entry.data.title} description={entry.data.description} image={entry.data.image} alternates={alternates}>
   <ServicePage entry={entry} lang="no" />
 </Base>

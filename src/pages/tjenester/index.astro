@@ -1,8 +1,9 @@
 ---
 import Base from "@/layouts/Base.astro";
 import ServicesIndex from "@/components/views/ServicesIndex.astro";
+import { alternatesFor } from "@/i18n/utils";
 ---
 
-<Base title="Tjenester" description="Legepraksis, kosthold, akupunktur, mindfulness og tester hos InMed på Hitra." alternates={{ no: "/tjenester", en: "/en/services" }}>
+<Base title="Tjenester" description="Legepraksis, kosthold, akupunktur, mindfulness og tester hos InMed på Hitra." alternates={alternatesFor("/tjenester")}>
   <ServicesIndex lang="no" />
 </Base>

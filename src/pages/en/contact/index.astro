@@ -1,8 +1,9 @@
 ---
 import Base from "@/layouts/Base.astro";
 import ContactPage from "@/components/views/ContactPage.astro";
+import { alternatesFor } from "@/i18n/utils";
 ---
 
-<Base title="Contact us" description="Contact InMed by phone +47 901 90 189 or post@inmed.no. Nedre Vikan 2C, 7240 Hitra, Norway." alternates={{ no: "/kontakt-oss", en: "/en/contact" }}>
+<Base title="Contact us" description="Contact InMed by phone +47 901 90 189 or post@inmed.no. Nedre Vikan 2C, 7240 Hitra, Norway." alternates={alternatesFor("/kontakt-oss")}>
   <ContactPage lang="en" />
 </Base>

@@ -1,0 +1,9 @@
+---
+import Base from "@/layouts/Base.astro";
+import BookingPage from "@/components/views/BookingPage.astro";
+import { alternatesFor } from "@/i18n/utils";
+---
+
+<Base title="Termin buchen" description="Buchen Sie einen Arzttermin bei InMed auf Hitra – Erstuntersuchung (60 Min.) oder Folgetermin (30 Min.)." alternates={alternatesFor("/bestill-time")}>
+  <BookingPage lang="de" />
+</Base>

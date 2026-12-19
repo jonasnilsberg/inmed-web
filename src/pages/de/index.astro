@@ -1,0 +1,11 @@
+---
+import Base from "@/layouts/Base.astro";
+import Home from "@/components/Home.astro";
+import { alternatesFor } from "@/i18n/utils";
+import { home } from "@/i18n/home";
+const { meta } = home.de;
+---
+
+<Base title={meta.title} description={meta.description} alternates={alternatesFor("/")}>
+  <Home lang="de" />
+</Base>

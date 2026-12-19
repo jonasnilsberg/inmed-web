@@ -1,0 +1,9 @@
+---
+import Base from "@/layouts/Base.astro";
+import PricesPage from "@/components/views/PricesPage.astro";
+import { alternatesFor } from "@/i18n/utils";
+---
+
+<Base title="Preise" description="Preise für Arzttermine, Akupunktur, Achtsamkeit, Ernährung und Tests bei InMed." alternates={alternatesFor("/priser")}>
+  <PricesPage lang="de" />
+</Base>

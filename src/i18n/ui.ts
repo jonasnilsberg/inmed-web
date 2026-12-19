@@ -1,4 +1,4 @@
-export const languages = { no: "Norsk", en: "English" } as const;
+export const languages = { no: "Norsk", en: "English", de: "Deutsch" } as const;
 export type Lang = keyof typeof languages;
 export const defaultLang: Lang = "no";
 
@@ -66,6 +66,38 @@ export const ui = {
     "prices.intro": "Prices for GP appointments, treatments, courses and tests.",
     "about.eyebrow": "About InMed",
     "contact.eyebrow": "Contact",
+  },
+  de: {
+    "nav.home": "Startseite",
+    "nav.services": "Leistungen",
+    "nav.prices": "Preise",
+    "nav.about": "Über InMed",
+    "nav.blog": "Artikel",
+    "nav.booking": "Termin buchen",
+    "nav.contact": "Kontakt",
+    "nav.menu": "Menü",
+    "nav.close": "Schließen",
+    "blog.title": "Artikel",
+    "blog.readMore": "Weiterlesen",
+    "footer.contact": "Kontakt",
+    "footer.phoneHours": "Telefonzeiten",
+    "footer.address": "Adresse",
+    "footer.emergency": "Wir bieten keine Notfallversorgung an. Ärztlicher Bereitschaftsdienst (legevakt): 116 117",
+    "footer.privacy": "Datenschutz",
+    "services.eyebrow": "Leistungen",
+    "services.title": "Ganzheitliche Behandlung",
+    "services.intro": "Wir verbinden konventionelle westliche Medizin, funktionelle Medizin und traditionelle chinesische Medizin, um die Ursachen von Krankheiten abzuklären und zu behandeln – nicht nur die Symptome.",
+    "services.readMore": "Mehr erfahren",
+    "services.prices": "Preise",
+    "services.allPrices": "Alle Preise ansehen",
+    "services.other": "Weitere Leistungen",
+    "services.tests": "Unsere Tests",
+    "services.ctaTitle": "Bereit für einen Termin?",
+    "services.ctaText": "Buchen Sie Ihren Termin online oder rufen Sie uns an: +47 901 90 189.",
+    "prices.title": "Preise",
+    "prices.intro": "Preise für Arzttermine, Behandlungen, Kurse und Tests.",
+    "about.eyebrow": "Über InMed",
+    "contact.eyebrow": "Kontakt",
   },
 } as const satisfies Record<Lang, Record<string, string>>;
 

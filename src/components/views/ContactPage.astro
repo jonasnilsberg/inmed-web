@@ -9,23 +9,33 @@ import Button from "@/components/ui/Button.astro";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useT(lang);
-const no = lang === "no";
-const c = {
-  title: no ? "Kontakt oss" : "Contact us",
-  intro: no
-    ? "Ta kontakt på e-post eller telefon dersom du ønsker time eller har spørsmål. Timer må forhåndsbestilles."
-    : "Get in touch by email or phone if you want an appointment or have questions. Appointments must be booked in advance.",
-  reach: no ? "Slik når du oss" : "How to reach us",
-  phone: no ? "Telefon" : "Phone",
-  email: no ? "E-post" : "Email",
-  phoneHours: no ? "Telefontid" : "Phone hours",
-  opening: no ? "Åpningstider" : "Opening hours",
-  visit: no ? "Besøksadresse" : "Visiting address",
-  emergency: no
-    ? "Vi har ikke legevakt eller øyeblikkelig hjelp. Ring legevakt på 116 117, eller 113 ved nødstilfeller."
-    : "We do not provide emergency or out-of-hours care. Call 116 117 for the out-of-hours service, or 113 in an emergency.",
-  book: no ? "Bestill time på nett" : "Book online",
-};
+const copy = {
+  no: {
+    title: "Kontakt oss",
+    intro: "Ta kontakt på e-post eller telefon dersom du ønsker time eller har spørsmål. Timer må forhåndsbestilles.",
+    phone: "Telefon", email: "E-post", phoneHours: "Telefontid", opening: "Åpningstider", visit: "Besøksadresse",
+    emergency: "Vi har ikke legevakt eller øyeblikkelig hjelp. Ring legevakt på 116 117, eller 113 ved nødstilfeller.",
+    book: "Bestill time på nett",
+    map: "Kart over InMed, Nedre Vikan 2C, Hitra",
+  },
+  en: {
+    title: "Contact us",
+    intro: "Get in touch by email or phone if you want an appointment or have questions. Appointments must be booked in advance.",
+    phone: "Phone", email: "Email", phoneHours: "Phone hours", opening: "Opening hours", visit: "Visiting address",
+    emergency: "We do not provide emergency or out-of-hours care. Call 116 117 for the out-of-hours service, or 113 in an emergency.",
+    book: "Book online",
+    map: "Map of InMed, Nedre Vikan 2C, Hitra",
+  },
+  de: {
+    title: "Kontakt",
+    intro: "Kontaktieren Sie uns per E-Mail oder Telefon, wenn Sie einen Termin wünschen oder Fragen haben. Termine müssen im Voraus gebucht werden.",
+    phone: "Telefon", email: "E-Mail", phoneHours: "Telefonzeiten", opening: "Öffnungszeiten", visit: "Besuchsadresse",
+    emergency: "Wir bieten keine Notfall- oder Bereitschaftsversorgung an. Ärztlicher Bereitschaftsdienst (legevakt): 116 117, im Notfall 113.",
+    book: "Online buchen",
+    map: "Karte von InMed, Nedre Vikan 2C, Hitra",
+  },
+} satisfies Record<Lang, Record<string, string>>;
+const c = copy[lang];
 const dl = "divide-y divide-line border-y border-line";
 const card = "group rounded-card bg-sand p-8 hover:bg-sage-100 transition-colors";
 const label = "text-sm font-medium uppercase tracking-[0.14em] text-sage-700";
@@ -82,7 +92,7 @@ const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - d *
     </div>
 
     <div class="overflow-hidden rounded-[2rem] border border-line">
-      <iframe src={mapSrc} title={no ? "Kart over InMed, Nedre Vikan 2C, Hitra" : "Map of InMed, Nedre Vikan 2C, Hitra"}
+      <iframe src={mapSrc} title={c.map}
         loading="lazy" class="block h-[420px] w-full grayscale-[30%]" referrerpolicy="no-referrer"></iframe>
     </div>
   </Container>

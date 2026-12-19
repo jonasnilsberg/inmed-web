@@ -14,17 +14,19 @@ export const clinic = {
 };
 
 type Row = { day: Record<Lang, string>; hours: Record<Lang, string> };
-const r = (dayNo: string, dayEn: string, no: string, en = no): Row => ({ day: { no: dayNo, en: dayEn }, hours: { no, en } });
+const r = (no: string, en: string, de: string, hours: Record<Lang, string>): Row => ({ day: { no, en, de }, hours });
+const h = (from: string, to: string): Record<Lang, string> => ({ no: `${from}.00–${to}.00`, en: `${from}:00–${to}:00`, de: `${from}:00–${to}:00` });
+const closed = { no: "Stengt", en: "Closed", de: "Geschlossen" };
 
 export const phoneHours: Row[] = [
-  r("Mandag–torsdag", "Monday–Thursday", "08.00–15.00", "08:00–15:00"),
-  r("Fredag–søndag", "Friday–Sunday", "Stengt", "Closed"),
+  r("Mandag–torsdag", "Monday–Thursday", "Montag–Donnerstag", h("08", "15")),
+  r("Fredag–søndag", "Friday–Sunday", "Freitag–Sonntag", closed),
 ];
 
 export const openingHours: Row[] = [
-  r("Mandag", "Monday", "08.00–16.00", "08:00–16:00"),
-  r("Tirsdag", "Tuesday", "08.00–16.00", "08:00–16:00"),
-  r("Onsdag", "Wednesday", "08.00–16.00", "08:00–16:00"),
-  r("Torsdag", "Thursday", "08.00–16.00", "08:00–16:00"),
-  r("Fredag–søndag", "Friday–Sunday", "Stengt", "Closed"),
+  r("Mandag", "Monday", "Montag", h("08", "16")),
+  r("Tirsdag", "Tuesday", "Dienstag", h("08", "16")),
+  r("Onsdag", "Wednesday", "Mittwoch", h("08", "16")),
+  r("Torsdag", "Thursday", "Donnerstag", h("08", "16")),
+  r("Fredag–søndag", "Friday–Sunday", "Freitag–Sonntag", closed),
 ];

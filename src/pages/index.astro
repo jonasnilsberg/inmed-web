@@ -1,10 +1,39 @@
 ---
 import Base from "@/layouts/Base.astro";
 import Home from "@/components/Home.astro";
+import { alternatesFor } from "@/i18n/utils";
+import { languages, type Lang } from "@/i18n/ui";
 import { home } from "@/i18n/home";
+
+// Rendered per request: first-time visitors whose browser prefers en/de are sent to /en or /de.
+// An explicit choice in the language switcher (cookie "lang") always wins. Bots send no
+// Accept-Language and get Norwegian.
+export const prerender = false;
+
+const isLang = (l?: string): l is Lang => !!l && l in languages;
+// Browser language -> site language. Scandinavian (nb/nn/no/sv/da) -> Norwegian.
+const map: Record<string, Lang> = { nb: "no", nn: "no", no: "no", sv: "no", da: "no", en: "en", de: "de" };
+// Other languages (fr, es, …) -> English; no header (bots) -> Norwegian.
+function fromHeader(h: string | null): Lang | undefined {
+  if (!h?.trim()) return undefined;
+  return h
+    .split(",")
+    .map((part) => {
+      const [tag, ...params] = part.trim().toLowerCase().split(";");
+      const q = Number(params.find((p) => p.trim().startsWith("q="))?.split("=")[1] ?? 1);
+      return { l: map[tag.split("-")[0]], q: Number.isNaN(q) ? 0 : q };
+    })
+    .filter((x) => x.l && x.q > 0)
+    .sort((a, b) => b.q - a.q)[0]?.l ?? "en";
+}
+const chosen = Astro.cookies.get("lang")?.value;
+const target = isLang(chosen) ? chosen : fromHeader(Astro.request.headers.get("accept-language"));
+Astro.response.headers.set("Vary", "Accept-Language, Cookie");
+if (isLang(target) && target !== "no") return Astro.redirect(`/${target}`, 302);
+
 const { meta } = home.no;
 ---
 
-<Base title={meta.title} description={meta.description} alternates={{ no: "/", en: "/en" }}>
+<Base title={meta.title} description={meta.description} alternates={alternatesFor("/")}>
   <Home lang="no" />
 </Base>

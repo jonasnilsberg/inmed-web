@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Lang } from "@/i18n/ui";
 import { bookingCopy } from "@/i18n/booking";
+import { localePath } from "@/i18n/utils";
 import DatePicker, { ymd, type Vacation } from "./DatePicker";
 
 type Slot = { start: string; end: string; available: boolean };
@@ -11,7 +12,7 @@ const API = "/pb/api";
 
 function fmtDate(date: string, lang: Lang) {
   const [y, m, d] = date.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(lang === "no" ? "nb-NO" : "en-GB", {
+  return new Date(y, m - 1, d).toLocaleDateString({ no: "nb-NO", en: "en-GB", de: "de-DE" }[lang], {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
   });
 }
@@ -56,7 +57,7 @@ export default function BookingFlow({ lang, homeHref }: { lang: Lang; homeHref: 
       .then((r) => r.json())
       .then((d) => {
         const s = d.items?.[0];
-        if (s?.show_booking_notice) setNotice(s[`booking_notice_${lang}`] || s.booking_notice_no || null);
+        if (s?.show_booking_notice) setNotice(s[`booking_notice_${lang}`] || (lang === "de" && s.booking_notice_en) || s.booking_notice_no || null);
       })
       .catch(() => {});
   }, []);
@@ -261,7 +262,7 @@ export default function BookingFlow({ lang, homeHref }: { lang: Lang; homeHref: 
           </button>
           <p class="mt-4 text-xs leading-relaxed text-paper/60">
             {c.privacyNote}{" "}
-            <a href={lang === "no" ? "/personvern" : "/en/privacy"} class="underline underline-offset-2 hover:text-paper">{c.privacyLink}</a>.
+            <a href={localePath("/personvern", lang)} class="underline underline-offset-2 hover:text-paper">{c.privacyLink}</a>.
           </p>
         </div>
       </aside>

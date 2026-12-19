@@ -152,4 +152,77 @@ export const privacy: Record<Lang, { title: string; intro: string; updated: stri
       },
     ],
   },
+  de: {
+    title: "Datenschutzerklärung",
+    intro: "Hier erklären wir, wie InMed personenbezogene Daten verarbeitet, wenn Sie inmed.no nutzen – insbesondere bei der Terminbuchung.",
+    updated: "Zuletzt aktualisiert: Dezember 2026",
+    sections: [
+      {
+        title: "Verantwortlicher",
+        body: [
+          "<mark>TODO: InMed AS / Berit Nilsberg (Einzelunternehmen), Org.-Nr. XXX XXX XXX</mark>",
+          "Nedre Vikan 2C, 7240 Hitra, Norwegen · <a href=\"tel:+4790190189\">+47 901 90 189</a> · <a href=\"mailto:post@inmed.no\">post@inmed.no</a>",
+        ],
+      },
+      {
+        title: "Welche Daten wir verarbeiten",
+        body: [
+          "<strong>Terminbuchung:</strong> Vorname, Nachname, Handynummer, Datum und Uhrzeit des Termins sowie die Terminart (Erstuntersuchung oder Folgetermin). Die Ärztin kann eine kurze Notiz zum Termin hinzufügen.",
+          "<strong>SMS:</strong> wann eine Bestätigung, Erinnerung oder Absage gesendet wurde.",
+          "<strong>Technische Protokolle:</strong> IP-Adresse, Zeitpunkt und aufgerufene Seite. Diese dienen dem Betrieb, der Sicherheit und der Verhinderung von Missbrauch des Buchungsformulars.",
+          "Bei der Online-Buchung fragen wir nicht nach Angaben zu Ihrem Gesundheitszustand.",
+        ],
+      },
+      {
+        title: "Zweck und Rechtsgrundlage",
+        body: [
+          "Wir verwenden die Daten, um Ihren Termin zu verwalten und Ihnen per SMS eine Bestätigung, eine Erinnerung am Vortag und gegebenenfalls eine Absage zu senden.",
+          "Rechtsgrundlage ist, dass die Verarbeitung für den Abschluss und die Erfüllung des Behandlungsvertrags erforderlich ist (Art. 6 Abs. 1 lit. b DSGVO). Da ein Arzttermin Rückschlüsse auf Ihre Gesundheit zulassen kann, werden die Daten zudem auf Grundlage von Art. 9 Abs. 2 lit. h DSGVO (Gesundheitsversorgung) und unter ärztlicher Schweigepflicht verarbeitet.",
+          "Technische Protokolle werden auf Grundlage unseres berechtigten Interesses verarbeitet, die Website sicher und verfügbar zu halten (Art. 6 Abs. 1 lit. f DSGVO).",
+        ],
+      },
+      {
+        title: "Patientenakte",
+        body: [
+          "Das Buchungssystem auf der Website ist nur ein Terminkalender und enthält nicht Ihre Patientenakte. Die Patientenakte wird in einem separaten System nach dem norwegischen Patientenaktengesetz (pasientjournalloven) und Gesundheitspersonalgesetz (helsepersonelloven) geführt. <mark>TODO: Aktensystem bestätigen</mark>",
+        ],
+      },
+      {
+        title: "Wie lange wir Daten speichern",
+        body: [
+          "<ul><li>Termine werden 12 Monate nach dem Termindatum automatisch gelöscht.</li><li>Name und Handynummer werden automatisch gelöscht, wenn Sie 24 Monate lang keinen Termin bei uns hatten.</li><li>Technische Protokolle werden nach 7 Tagen gelöscht.</li></ul>",
+          "Sie können eine frühere Löschung Ihrer Daten verlangen.",
+        ],
+      },
+      {
+        title: "An wen Daten weitergegeben werden",
+        body: [
+          "Wir verkaufen keine Daten und geben sie nicht zu Werbezwecken weiter. Folgende Dienstleister verarbeiten Daten in unserem Auftrag auf Grundlage eines Auftragsverarbeitungsvertrags:",
+          "<ul><li><strong>GatewayAPI</strong> (Dänemark, EU) – versendet SMS. Erhält Handynummer und Nachrichtentext.</li><li><mark>TODO: Hosting-Anbieter, Land</mark> – Betrieb der Website und des Buchungssystems.</li></ul>",
+          "Die Daten werden innerhalb der EU/des EWR gespeichert. <mark>TODO: Serverstandort bestätigen</mark>",
+        ],
+      },
+      {
+        title: "Cookies und Tracking",
+        body: [
+          "Die Website verwendet keine Cookies für Tracking oder Analyse, und wir nutzen keine Werbewerkzeuge.",
+          "Die Karte auf der Kontaktseite wird von OpenStreetMap geladen, das dabei Ihre IP-Adresse sieht. Siehe <a href=\"https://osmfoundation.org/wiki/Privacy_Policy\" rel=\"noopener\" target=\"_blank\">Datenschutzerklärung von OpenStreetMap</a>.",
+        ],
+      },
+      {
+        title: "Sicherheit",
+        body: [
+          "Der gesamte Datenverkehr zur Website ist verschlüsselt (HTTPS). Nur Mitarbeitende von InMed haben mit persönlichem Login Zugriff auf den Terminkalender.",
+        ],
+      },
+      {
+        title: "Ihre Rechte",
+        body: [
+          "Sie haben das Recht auf Auskunft über die Daten, die wir über Sie gespeichert haben, sowie auf Berichtigung oder Löschung. Sie können außerdem die Einschränkung der Verarbeitung verlangen, der Verarbeitung widersprechen und Ihre Daten in einem übertragbaren Format anfordern.",
+          "Kontaktieren Sie uns unter <a href=\"mailto:post@inmed.no\">post@inmed.no</a> oder <a href=\"tel:+4790190189\">+47 901 90 189</a>. Wir antworten innerhalb von 30 Tagen.",
+          "Wenn Sie der Meinung sind, dass wir Daten rechtswidrig verarbeiten, können Sie sich bei der norwegischen Datenschutzbehörde <a href=\"https://www.datatilsynet.no/en/\" rel=\"noopener\" target=\"_blank\">Datatilsynet</a> beschweren.",
+        ],
+      },
+    ],
+  },
 };

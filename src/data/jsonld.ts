@@ -1,5 +1,7 @@
 import type { Lang } from "@/i18n/ui";
 import { clinic } from "./clinic";
+import { blogCopy } from "@/i18n/blog";
+import { localePath } from "@/i18n/utils";
 
 const SITE = "https://inmed.no";
 export const CLINIC_ID = `${SITE}/#clinic`;
@@ -11,7 +13,7 @@ export const clinicJsonLd = (lang: Lang) => ({
   "@type": "MedicalClinic",
   "@id": CLINIC_ID,
   name: "InMed",
-  url: lang === "no" ? `${SITE}/` : `${SITE}/en`,
+  url: lang === "no" ? `${SITE}/` : `${SITE}/${lang}`,
   logo: `${SITE}/apple-touch-icon.png`,
   telephone: clinic.phone.href.replace("tel:", ""),
   email: clinic.email,
@@ -41,13 +43,13 @@ export const articleJsonLd = (a: {
   mainEntityOfPage: a.url,
   image: [a.image],
   datePublished: a.published.toISOString().slice(0, 10),
-  inLanguage: a.lang === "no" ? "nb" : "en",
+  inLanguage: a.lang === "no" ? "nb" : a.lang,
   author: {
     "@type": "Person",
     "@id": AUTHOR_ID,
     name: "Berit Nilsberg",
-    jobTitle: a.lang === "no" ? "Lege, spesialist i allmennmedisin" : "Physician, specialist in general practice",
-    url: `${SITE}${a.lang === "no" ? "/om-inmed" : "/en/about"}`,
+    jobTitle: blogCopy[a.lang].role,
+    url: `${SITE}${localePath("/om-inmed", a.lang)}`,
   },
   publisher: { "@id": CLINIC_ID },
 });

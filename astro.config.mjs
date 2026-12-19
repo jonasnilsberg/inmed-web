@@ -10,18 +10,20 @@ export default defineConfig({
   site: "https://inmed.no",
   // Static by default; pages needing live data set `export const prerender = false`
   output: "static",
+  // Only our own SVG illustrations (src/assets) — rasterized like photos
+  image: { dangerouslyProcessSVG: true },
   adapter: node({ mode: "standalone" }),
   integrations: [
     preact(),
     mdx(),
     sitemap({
       filter: (page) => !page.includes("/admin"),
-      i18n: { defaultLocale: "no", locales: { no: "nb-NO", en: "en" } },
+      i18n: { defaultLocale: "no", locales: { no: "nb-NO", en: "en", de: "de" } },
     }),
   ],
   i18n: {
     defaultLocale: "no",
-    locales: ["no", "en"],
+    locales: ["no", "en", "de"],
     routing: { prefixDefaultLocale: false },
   },
   vite: { plugins: [tailwindcss()] },

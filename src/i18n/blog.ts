@@ -32,6 +32,21 @@ export const blogCopy = {
     latest: "Latest article",
     intro: "Articles on functional medicine, diet, gut health, stress and treatment.",
   },
+  de: {
+    locale: "de-DE",
+    back: "Alle Artikel",
+    author: "Berit Nilsberg",
+    role: "Ärztin, Fachärztin für Allgemeinmedizin",
+    minRead: (n: number) => `${n} Min. Lesezeit`,
+    sources: "Quellen",
+    disclaimer:
+      "Dieser Artikel dient der allgemeinen Information und ersetzt keine individuelle ärztliche Beurteilung. Wenden Sie sich bei Fragen zu Ihrer eigenen Gesundheit an eine Ärztin oder einen Arzt.",
+    ctaTitle: "Möchten Sie mehr erfahren?",
+    ctaText: "Buchen Sie einen Termin, dann schauen wir uns Ihre Situation gemeinsam an.",
+    related: "Weiterlesen",
+    latest: "Neuester Artikel",
+    intro: "Fachartikel über funktionelle Medizin, Ernährung, Darmgesundheit, Stress und Behandlung.",
+  },
 } as const;
 
 export const postSlug = (p: CollectionEntry<"blog">) => p.id.split("/")[1];

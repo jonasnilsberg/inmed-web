@@ -1,8 +1,9 @@
 ---
 import Base from "@/layouts/Base.astro";
 import BookingPage from "@/components/views/BookingPage.astro";
+import { alternatesFor } from "@/i18n/utils";
 ---
 
-<Base title="Book an appointment" description="Book a GP appointment at InMed on Hitra – initial assessment (60 min) or follow-up (30 min)." alternates={{ no: "/bestill-time", en: "/en/booking" }}>
+<Base title="Book an appointment" description="Book a GP appointment at InMed on Hitra – initial assessment (60 min) or follow-up (30 min)." alternates={alternatesFor("/bestill-time")}>
   <BookingPage lang="en" />
 </Base>

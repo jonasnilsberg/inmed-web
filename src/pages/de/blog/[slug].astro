@@ -1,0 +1,9 @@
+---
+import BlogPostRoute from "@/components/views/BlogPostRoute.astro";
+import { blogPaths } from "@/lib/blog";
+
+export const getStaticPaths = () => blogPaths("de");
+const { post, alternates } = Astro.props;
+---
+
+<BlogPostRoute post={post} lang="de" alternates={alternates} />

@@ -1,0 +1,9 @@
+---
+import Base from "@/layouts/Base.astro";
+import ContactPage from "@/components/views/ContactPage.astro";
+import { alternatesFor } from "@/i18n/utils";
+---
+
+<Base title="Kontakt" description="Kontaktieren Sie InMed telefonisch unter +47 901 90 189 oder per E-Mail an post@inmed.no. Nedre Vikan 2C, 7240 Hitra, Norwegen." alternates={alternatesFor("/kontakt-oss")}>
+  <ContactPage lang="de" />
+</Base>

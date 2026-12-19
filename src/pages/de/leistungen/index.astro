@@ -1,0 +1,9 @@
+---
+import Base from "@/layouts/Base.astro";
+import ServicesIndex from "@/components/views/ServicesIndex.astro";
+import { alternatesFor } from "@/i18n/utils";
+---
+
+<Base title="Leistungen" description="Arztpraxis, Ernährung, Akupunktur, Achtsamkeit und Tests bei InMed auf Hitra, Norwegen." alternates={alternatesFor("/tjenester")}>
+  <ServicesIndex lang="de" />
+</Base>

@@ -32,16 +32,30 @@ import Button from "@/components/ui/Button.astro";
           <Button href="/en/booking" variant="secondary" size="lg">Book appointment</Button>
         </div>
       </div>
+
+      <div data-lang="de" hidden>
+        <h1 class="mt-5 text-[clamp(2.25rem,7vw,3.75rem)] leading-[1.05] font-light">Seite nicht gefunden</h1>
+        <p class="mt-6 text-lg leading-relaxed text-muted">
+          Die Seite wurde bei der Erneuerung der Website möglicherweise verschoben oder entfernt. Versuchen Sie es mit der Startseite oder unseren Artikeln, oder rufen Sie uns an: +47 901 90 189.
+        </p>
+        <div class="mt-10 flex flex-wrap gap-3">
+          <Button href="/de" size="lg">Zur Startseite</Button>
+          <Button href="/de/blog" variant="secondary" size="lg">Artikel</Button>
+          <Button href="/de/termin" variant="secondary" size="lg">Termin buchen</Button>
+        </div>
+      </div>
     </Container>
   </section>
 </Base>
 
 <script is:inline>
-  // One static 404 serves both languages: show English under /en
-  if (location.pathname === "/en" || location.pathname.startsWith("/en/")) {
-    document.documentElement.lang = "en";
-    document.title = "Page not found | InMed";
+  // One static 404 serves all languages: pick by path prefix
+  const titles = { en: "Page not found", de: "Seite nicht gefunden" };
+  const lang = Object.keys(titles).find((l) => location.pathname === "/" + l || location.pathname.startsWith("/" + l + "/"));
+  if (lang) {
+    document.documentElement.lang = lang;
+    document.title = titles[lang] + " | InMed";
     document.querySelector('[data-lang="no"]').hidden = true;
-    document.querySelector('[data-lang="en"]').hidden = false;
+    document.querySelector(`[data-lang="${lang}"]`).hidden = false;
   }
 </script>

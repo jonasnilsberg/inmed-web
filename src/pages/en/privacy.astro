@@ -1,8 +1,9 @@
 ---
 import Base from "@/layouts/Base.astro";
 import PrivacyPage from "@/components/views/PrivacyPage.astro";
+import { alternatesFor } from "@/i18n/utils";
 ---
 
-<Base title="Privacy policy" description="How InMed processes personal data when you book an appointment and use inmed.no." alternates={{ no: "/personvern", en: "/en/privacy" }}>
+<Base title="Privacy policy" description="How InMed processes personal data when you book an appointment and use inmed.no." alternates={alternatesFor("/personvern")}>
   <PrivacyPage lang="en" />
 </Base>
