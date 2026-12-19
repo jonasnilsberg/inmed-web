@@ -29,7 +29,7 @@ const arrow = `<svg width="16" height="16" fill="none" stroke="currentColor" str
         {c.hero.title}
       </h1>
       <p class="mt-7 max-w-xl text-lg leading-relaxed text-muted">{c.hero.text}</p>
-      <div class="mt-10 flex flex-wrap gap-3">
+      <div class="mt-10 flex flex-wrap gap-3" data-hero-cta>
         <Button href={p("/bestill-time")} size="lg">{c.info.cta}</Button>
         <Button href={p("/tjenester")} size="lg" variant="secondary">{c.hero.secondary}</Button>
       </div>

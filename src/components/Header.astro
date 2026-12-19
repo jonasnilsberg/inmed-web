@@ -82,11 +82,22 @@ const current = Astro.url.pathname.replace(/\/$/, "");
 </header>
 
 <!-- Sticky booking CTA on mobile (not on the booking page itself) -->
-{!current.startsWith(bookingHref) && <div class="lg:hidden fixed inset-x-0 bottom-0 z-30 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-paper via-paper/90 to-transparent">
+<!-- On the home page it stays hidden until the hero's own booking button has scrolled out of view -->
+{!current.startsWith(bookingHref) && <div id="sticky-cta" data-hidden={current === localePath("/", lang).replace(/\/$/, "") ? "" : undefined}
+  class="lg:hidden fixed inset-x-0 bottom-0 z-30 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-paper via-paper/90 to-transparent transition duration-300 data-[hidden]:translate-y-full data-[hidden]:opacity-0 data-[hidden]:pointer-events-none">
   <Button href={bookingHref} size="lg" class="w-full shadow-soft">{t("nav.booking")}</Button>
 </div>}
 
 <script>
+  const sticky = document.getElementById("sticky-cta");
+  const hero = document.querySelector("[data-hero-cta]");
+  if (sticky && hero) {
+    new IntersectionObserver(([e]) => {
+      // show once the hero buttons are above the viewport
+      sticky.toggleAttribute("data-hidden", e.isIntersecting || e.boundingClientRect.top > 0);
+    }).observe(hero);
+  }
+
   // Remember an explicit language choice; "/" uses it instead of the browser language
   document.querySelectorAll<HTMLAnchorElement>("[data-lang-switch]").forEach((a) =>
     a.addEventListener("click", () => {
