@@ -28,6 +28,7 @@
     "astro": "^7.5.2",
     "pocketbase": "^0.29.0",
     "preact": "^11.3.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3"
   }
