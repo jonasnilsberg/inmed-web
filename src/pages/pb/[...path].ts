@@ -4,11 +4,21 @@ import { pocketbaseUrl } from "@/lib/pocketbase";
 // Same-origin proxy: browser -> /pb/api/* -> PocketBase (internal network). Dashboard (/_/) is not proxied.
 export const prerender = false;
 
+// Superuser API (login etc.) only via SSH tunnel to PocketBase, never through the public site.
+// Match by name and by its fixed collection id; normalise to defeat encoding/case/slash tricks.
+const SUPERUSERS = ["_superusers", "pbc_3142635823"];
+function isBlocked(path: string) {
+  let p = path;
+  try { p = decodeURIComponent(p); } catch { return true; }
+  p = p.toLowerCase();
+  return SUPERUSERS.some((s) => p.includes(s));
+}
+
 const FORWARD = ["authorization", "content-type", "accept", "accept-language"];
 
 export const ALL: APIRoute = async ({ request, params, clientAddress }) => {
   const path = params.path ?? "";
-  if (!path.startsWith("api/")) return new Response("Not found", { status: 404 });
+  if (!path.startsWith("api/") || isBlocked(path)) return new Response("Not found", { status: 404 });
 
   const url = new URL(request.url);
   const target = `${pocketbaseUrl()}/${path}${url.search}`;

@@ -37,4 +37,13 @@ Ported 1:1 from the old Django site. Public flow `/bestill-time` (`/en/booking`)
 | `RETENTION_CUSTOMER_MONTHS` | pocketbase | Delete customers with no booking in N months. Default 24 |
 
 ## Deploy (Dokploy)
-Compose app from this repo, `docker-compose.yml`. Domains: `inmed.no` → `web:4321`, `admin.inmed.no` → `pocketbase:8090`. Back up the `pb_data` volume.
+Compose app from this repo, `docker-compose.yml`. Domain: `inmed.no` → `web:4321` (HTTPS, Let's Encrypt). Back up the `pb_data` volume.
+
+PocketBase is not public: no domain, not on `dokploy-network`, and the `/pb` proxy blocks the superuser API. Dashboard via SSH tunnel:
+```sh
+ssh root@<vps> "docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' \$(docker ps -qf name=pocketbase)"
+ssh -L 8090:<that-ip>:8090 root@<vps>   # then http://localhost:8090/_/
+```
+Superuser: `/pb/pocketbase superuser upsert <email> <pw> --dir=/pb/pb_data` in the pocketbase container. Staff users: dashboard → staff → New record; they log in at `/admin`.
+
+VPS runs Docker 29: Dokploy's Traefik must be ≥ v3.6.1, else compose domains 404.

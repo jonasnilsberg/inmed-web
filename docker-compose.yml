@@ -1,4 +1,4 @@
-# Dokploy: deploy as Compose app. Domains: inmed.no -> web:4321, admin.inmed.no -> pocketbase:8090
+# Dokploy: deploy as Compose app. Domain: inmed.no -> web:4321. PocketBase has no domain (dashboard via SSH tunnel, see README).
 services:
   web:
     build: .
@@ -22,8 +22,7 @@ services:
     expose: ["8090"]
     networks:
       default:
-        aliases: [inmed-pocketbase]
-      dokploy-network: {}
+        aliases: [inmed-pocketbase] # not on dokploy-network: unreachable from other apps
 
 volumes:
   pb_data:
