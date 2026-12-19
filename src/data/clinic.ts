@@ -18,7 +18,7 @@ const r = (dayNo: string, dayEn: string, no: string, en = no): Row => ({ day: { 
 
 export const phoneHours: Row[] = [
   r("Mandag–torsdag", "Monday–Thursday", "08.00–15.00", "08:00–15:00"),
-  r("Fredag", "Friday", "09.00–12.00", "09:00–12:00"),
+  r("Fredag–søndag", "Friday–Sunday", "Stengt", "Closed"),
 ];
 
 export const openingHours: Row[] = [
@@ -26,6 +26,5 @@ export const openingHours: Row[] = [
   r("Tirsdag", "Tuesday", "08.00–16.00", "08:00–16:00"),
   r("Onsdag", "Wednesday", "08.00–16.00", "08:00–16:00"),
   r("Torsdag", "Thursday", "08.00–16.00", "08:00–16:00"),
-  r("Fredag", "Friday", "Etter avtale", "By appointment"),
-  r("Lørdag–søndag", "Saturday–Sunday", "Stengt", "Closed"),
+  r("Fredag–søndag", "Friday–Sunday", "Stengt", "Closed"),
 ];
