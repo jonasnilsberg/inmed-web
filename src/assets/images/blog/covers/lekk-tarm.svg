@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <rect width="1200" height="800" fill="#f1ede3"/>
+  <path d="M330 170 C470 80 760 90 880 190 C1000 290 990 520 870 620 C750 720 450 730 330 630 C210 530 190 260 330 170 Z" fill="#e9ecdf"/>
+  <circle cx="170" cy="660" r="110" fill="#c3cba9" opacity=".5"/>
+  <circle cx="1060" cy="130" r="70" fill="#c98b6b" opacity=".25"/>
+  <!-- intestine: one continuous meandering tube -->
+  <path d="M400 250 H780 C840 250 840 340 780 340 H420 C360 340 360 430 420 430 H780 C840 430 840 520 780 520 H420 C360 520 360 610 420 610 H700"
+    fill="none" stroke="#c98b6b" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M400 250 H780 C840 250 840 340 780 340 H420 C360 340 360 430 420 430 H780 C840 430 840 520 780 520 H420 C360 520 360 610 420 610 H700"
+    fill="none" stroke="#faf8f3" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 26" opacity=".7"/>
+  <!-- particles escaping through the wall -->
+  <g fill="#5f6b45">
+    <circle cx="560" cy="385" r="8"/><circle cx="585" cy="372" r="5"/><circle cx="545" cy="368" r="4"/>
+    <circle cx="690" cy="475" r="8"/><circle cx="715" cy="462" r="5"/><circle cx="675" cy="458" r="4"/>
+    <circle cx="500" cy="560" r="7"/><circle cx="522" cy="572" r="4"/>
+  </g>
+</svg>

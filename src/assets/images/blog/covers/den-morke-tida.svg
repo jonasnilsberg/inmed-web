@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d241c"/><stop offset="1" stop-color="#2f3a2e"/></linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <!-- low winter sun just above horizon -->
+  <circle cx="600" cy="560" r="150" fill="#c98b6b" opacity=".18"/>
+  <circle cx="600" cy="560" r="95" fill="#c98b6b"/>
+  <!-- hills -->
+  <path d="M0 540 C200 470 380 500 560 560 C760 620 960 480 1200 520 V800 H0 Z" fill="#4a5847"/>
+  <path d="M0 620 C240 560 420 600 640 640 C860 680 1020 600 1200 610 V800 H0 Z" fill="#2f3a2e"/>
+  <path d="M0 700 C300 660 600 690 900 700 C1020 704 1120 690 1200 680 V800 H0 Z" fill="#1d241c"/>
+  <!-- moon -->
+  <path d="M960 150 a70 70 0 1 0 60 110 a55 55 0 1 1 -60 -110 Z" fill="#e9ecdf" opacity=".85"/>
+  <!-- snow / stars -->
+  <g fill="#faf8f3">
+    <circle cx="140" cy="120" r="3" opacity=".7"/><circle cx="260" cy="230" r="2" opacity=".5"/><circle cx="380" cy="90" r="2.5" opacity=".6"/>
+    <circle cx="470" cy="300" r="2" opacity=".4"/><circle cx="720" cy="120" r="3" opacity=".6"/><circle cx="820" cy="280" r="2" opacity=".45"/>
+    <circle cx="1100" cy="330" r="2.5" opacity=".5"/><circle cx="90" cy="380" r="2" opacity=".4"/><circle cx="560" cy="180" r="2" opacity=".5"/>
+    <circle cx="1130" cy="90" r="2" opacity=".6"/><circle cx="330" cy="400" r="2.5" opacity=".35"/><circle cx="880" cy="420" r="2" opacity=".3"/>
+  </g>
+</svg>
