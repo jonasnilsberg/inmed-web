@@ -32,7 +32,7 @@ const href = localePath(`/blogg/${postSlug(post)}`, lang);
 ) : (
   <a href={href} class="group flex flex-col">
     {post.data.cover && (
-      <div class="overflow-hidden rounded-card mb-5">
+      <div class="overflow-hidden rounded-card mb-5 transition-shadow duration-500 group-hover:shadow-soft">
         <Image src={post.data.cover} alt="" widths={[400, 800]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           class="aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
       </div>

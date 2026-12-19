@@ -32,7 +32,7 @@ const c = about[lang];
 </section>
 
 <Section tone="sand" id="konsept" title={c.valuesTitle}>
-  <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-6">
+  <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-6" data-reveal-group>
     {c.values.map((v, i) => (
       <div class:list={["rounded-card bg-paper p-8 border border-line", i === 0 ? "md:col-span-2 lg:col-span-3" : i === 1 ? "lg:col-span-3" : "lg:col-span-2"]}>
         <span class="font-serif text-sage-500 text-lg">0{i + 1}</span>
@@ -44,7 +44,7 @@ const c = about[lang];
 </Section>
 
 <Section id="ansatte" eyebrow={c.staffTitle}>
-  <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+  <div class="grid gap-12 lg:grid-cols-12 lg:gap-16" data-reveal-group>
     <div class="lg:col-span-5">
       <Image src={beritImage} alt="Berit Nilsberg" widths={[480, 800, 1100]} sizes="(min-width: 1024px) 40vw, 100vw"
         class="aspect-[4/5] w-full rounded-[2rem] object-cover object-[50%_30%] lg:sticky lg:top-28" />
@@ -72,7 +72,7 @@ const c = about[lang];
 </Section>
 
 <Section tone="sand" id="samarbeidspartnere" title={c.partnersTitle}>
-  <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+  <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5" data-reveal-group>
     {partners.map((p) => (
       <li>
         <a href={p.href} target="_blank" rel="noopener" class="flex h-28 items-center justify-center rounded-card bg-paper p-6 border border-line hover:border-sage-300 transition-colors" title={p.name}>

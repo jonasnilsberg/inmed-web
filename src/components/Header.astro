@@ -24,7 +24,7 @@ const links = [
 const current = Astro.url.pathname.replace(/\/$/, "");
 ---
 
-<header class="sticky top-0 z-40 bg-paper/85 backdrop-blur border-b border-line">
+<header class="site-header sticky top-0 z-40 bg-paper/85 backdrop-blur border-b border-line">
   <Container class="flex h-20 items-center gap-8">
     <a href={localePath("/", lang)} class="mr-auto shrink-0">
       <Image src={logo} alt="InMed – Berit Nilsberg" class="h-12 sm:h-14 w-auto" loading="eager" widths={[160, 320]} sizes="160px" />

@@ -23,7 +23,7 @@ const [first, ...rest] = posts;
         <PostCard post={first} lang={lang} featured />
       </div>
     )}
-    <div class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3" data-reveal-group>
       {rest.map((p) => <PostCard post={p} lang={lang} />)}
     </div>
   </Container>

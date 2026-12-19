@@ -47,3 +47,36 @@
     @apply outline-2 outline-offset-2 outline-clay-600;
   }
 }
+
+/* ── Motion (all disabled for prefers-reduced-motion) ─────────────────────── */
+
+/* 1. Cross-document page transitions: soft cross-fade, header stays put */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
+.site-header { view-transition-name: site-header; }
+
+/* 2. Scroll reveal. `.js` is set inline in <head>, so without JS nothing is hidden.
+      [data-reveal] = single element; [data-reveal-group] = children, staggered. */
+.js [data-reveal], .js [data-reveal-group] > * {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 500ms ease, transform 500ms cubic-bezier(.2,.7,.2,1);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.js [data-reveal].in, .js [data-reveal-group].in > * { opacity: 1; transform: none; }
+
+/* 4. Entrance on load for page heroes: children rise in, one after another */
+[data-enter] > * { animation: enter 600ms cubic-bezier(.2,.7,.2,1) both; }
+[data-enter] > :nth-child(2) { animation-delay: 80ms; }
+[data-enter] > :nth-child(3) { animation-delay: 160ms; }
+[data-enter] > :nth-child(4) { animation-delay: 240ms; }
+[data-enter-late] { animation: enter-fade 800ms ease 200ms both; }
+@keyframes enter { from { opacity: 0; transform: translateY(12px); } }
+@keyframes enter-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .js [data-reveal], .js [data-reveal-group] > * { opacity: 1; transform: none; transition: none; }
+  [data-enter] > *, [data-enter-late] { animation: none; }
+  *, ::before, ::after { transition-duration: 0ms !important; }
+}

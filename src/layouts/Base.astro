@@ -34,6 +34,7 @@ const ld = [clinicJsonLd(lang), ...jsonLd];
 <html lang={lang === "no" ? "nb" : lang}>
   <head>
     <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add("js")</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} | InMed</title>
     <meta name="description" content={description} />
@@ -61,5 +62,18 @@ const ld = [clinicJsonLd(lang), ...jsonLd];
     <Header lang={lang} alternates={alternates} />
     <main class="flex-1"><slot /></main>
     <Footer lang={lang} />
+    <script is:inline>
+      // Scroll reveal: mark [data-reveal] / [data-reveal-group] as .in once they enter the viewport
+      (() => {
+        document.querySelectorAll("[data-reveal-group]").forEach((g) =>
+          [...g.children].forEach((c, i) => c.style.setProperty("--i", String(i))));
+        const els = document.querySelectorAll("[data-reveal], [data-reveal-group]");
+        if (!("IntersectionObserver" in window)) return els.forEach((e) => e.classList.add("in"));
+        const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+        }), { rootMargin: "0px 0px -8% 0px" });
+        els.forEach((e) => io.observe(e));
+      })();
+    </script>
   </body>
 </html>
