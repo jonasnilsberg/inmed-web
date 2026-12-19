@@ -30,7 +30,7 @@ Ported 1:1 from the old Django site. Public flow `/bestill-time` (`/en/booking`)
 ## Env
 | Var | Service | Notes |
 |---|---|---|
-| `POCKETBASE_URL` | web | `http://pocketbase:8090` in compose |
+| `POCKETBASE_URL` | web | `http://inmed-pocketbase:8090` in compose |
 | `GATEWAYAPI_TOKEN` | pocketbase | SMS. Set in Dokploy, never commit |
 | `REMINDER_HOUR` | pocketbase | Hour (0–23, Oslo) for reminder SMS. Default 16 |
 | `RETENTION_BOOKING_MONTHS` | pocketbase | Delete bookings N months after appointment. Default 12 |

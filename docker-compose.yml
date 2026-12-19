@@ -4,9 +4,10 @@ services:
     build: .
     restart: unless-stopped
     environment:
-      POCKETBASE_URL: http://pocketbase:8090
+      POCKETBASE_URL: http://inmed-pocketbase:8090 # unique alias; "pocketbase" may clash on shared dokploy-network
     depends_on: [pocketbase]
     expose: ["4321"] # only via Dokploy/Traefik (proxy relies on Traefik-set X-Forwarded-For)
+    networks: [default, dokploy-network]
 
   pocketbase:
     build: ./pocketbase
@@ -19,6 +20,14 @@ services:
     volumes:
       - pb_data:/pb/pb_data
     expose: ["8090"]
+    networks:
+      default:
+        aliases: [inmed-pocketbase]
+      dokploy-network: {}
 
 volumes:
   pb_data:
+
+networks:
+  dokploy-network:
+    external: true # Dokploy's Traefik network
