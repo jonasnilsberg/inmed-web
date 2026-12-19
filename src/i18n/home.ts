@@ -6,10 +6,10 @@ import appointment from "@/assets/images/services/legepraksis.svg";
 import salad from "@/assets/images/services/kosthold.svg";
 import acupuncture from "@/assets/images/services/akupunktur.svg";
 import balance from "@/assets/images/services/mindfulness.svg";
-import urine from "@/assets/images/photos/128377.jpg";
-import other from "@/assets/images/photos/ultrasound-scan.jpg";
-import stool from "@/assets/images/photos/stool-sample-in-lab-1296x728-header.jpg";
-import blood from "@/assets/images/photos/hovedbilde-blodprovetaking.jpg";
+import urine from "@/assets/images/services/urinprover-wide.svg";
+import other from "@/assets/images/services/andre-tester-wide.svg";
+import stool from "@/assets/images/services/avforingsprover-wide.svg";
+import blood from "@/assets/images/services/blodprover-wide.svg";
 
 type Card = { title: string; text: string; href: string; image: ImageMetadata };
 

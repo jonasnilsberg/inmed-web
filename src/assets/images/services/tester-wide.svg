@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 800" width="2100" height="800">
+  <rect width="2100" height="800" fill="#e9dfcf"/>
+  <circle cx="1050" cy="400" r="270" fill="#f1ede3" opacity=".8"/>
+  <circle cx="1440" cy="140" r="55" fill="#faf8f3" opacity=".8"/>
+  <circle cx="600" cy="220" r="70" fill="#c3cba9" opacity=".5"/>
+  <circle cx="1620" cy="560" r="120" fill="#e0d0b9" opacity=".8"/>
+  <circle cx="470" cy="600" r="95" fill="#e0d0b9" opacity=".8"/>
+  <!-- tube: glass + liquid + cap -->
+  <defs>
+    <path id="glass" d="M-34 0 V250 A34 34 0 0 0 34 250 V0 Z" fill="#faf8f3"/>
+    <g id="tube">
+      <path d="M-34 0 V250 A34 34 0 0 0 34 250 V0 Z" fill="none" stroke="#2f3a2e" stroke-width="7"/>
+      <line x1="-16" y1="30" x2="-16" y2="230" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+    </g>
+  </defs>
+  <g transform="translate(1050 40) scale(1.2) translate(0 -60)">
+    <!-- tubes (liquid level varies) -->
+    <g transform="translate(-195 230)">
+      <use href="#glass"/><path d="M-34 140 V250 A34 34 0 0 0 34 250 V140 Z" fill="#b0704f"/><use href="#tube"/>
+      <rect x="-44" y="-46" width="88" height="56" rx="10" fill="#c98b6b"/>
+    </g>
+    <g transform="translate(-65 190)">
+      <use href="#glass"/><path d="M-34 120 V250 A34 34 0 0 0 34 250 V120 Z" fill="#e3c27a"/><use href="#tube"/>
+      <rect x="-44" y="-46" width="88" height="56" rx="10" fill="#5f6b45"/>
+    </g>
+    <g transform="translate(65 230)">
+      <use href="#glass"/><path d="M-34 160 V250 A34 34 0 0 0 34 250 V160 Z" fill="#8c9a6b"/><use href="#tube"/>
+      <rect x="-44" y="-46" width="88" height="56" rx="10" fill="#2f3a2e"/>
+    </g>
+    <g transform="translate(195 210)">
+      <use href="#glass"/><path d="M-34 130 V250 A34 34 0 0 0 34 250 V130 Z" fill="#c98b6b" opacity=".75"/><use href="#tube"/>
+      <rect x="-44" y="-46" width="88" height="56" rx="10" fill="#8f5639"/>
+    </g>
+    <!-- rack -->
+    <rect x="-290" y="360" width="580" height="36" rx="10" fill="#4a5847"/>
+    <rect x="-290" y="560" width="580" height="30" rx="10" fill="#2f3a2e"/>
+    <rect x="-270" y="390" width="22" height="175" fill="#4a5847"/>
+    <rect x="248" y="390" width="22" height="175" fill="#4a5847"/>
+    <ellipse cx="0" cy="610" rx="320" ry="16" fill="#2f3a2e" opacity=".15"/>
+  </g>
+  <!-- loose droplet + pipette dots -->
+  <path d="M1420 470 C1400 500 1390 520 1390 535 A30 30 0 0 0 1450 535 C1450 520 1440 500 1420 470 Z" fill="#b0704f" opacity=".8"/>
+  <g fill="#8f5639" opacity=".7"><circle cx="690" cy="560" r="12"/><circle cx="720" cy="585" r="8"/></g>
+</svg>

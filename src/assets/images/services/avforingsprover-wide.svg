@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 800" width="2100" height="800">
+  <rect width="2100" height="800" fill="#d9dfc6"/>
+  <!-- gut loops -->
+  <path d="M760 250 C840 160 960 160 1000 250 C1040 340 1160 340 1200 250 C1240 160 1360 170 1360 270 C1360 380 1230 400 1170 470 C1110 540 980 540 920 470 C860 400 740 380 740 300" fill="none" stroke="#e9ecdf" stroke-width="70" stroke-linecap="round" opacity=".9"/>
+  <circle cx="1460" cy="140" r="55" fill="#faf8f3" opacity=".8"/>
+  <circle cx="560" cy="580" r="110" fill="#c3cba9" opacity=".6"/>
+  <circle cx="1650" cy="520" r="90" fill="#e9ecdf" opacity=".6"/>
+  <!-- sample tube -->
+  <g transform="translate(1050 440)">
+    <path d="M-70 -140 H70 V160 A30 30 0 0 1 40 190 H-40 A30 30 0 0 1 -70 160 Z" fill="#faf8f3" stroke="#2f3a2e" stroke-width="8"/>
+    <path d="M-62 60 H62 V160 A22 22 0 0 1 40 182 H-40 A22 22 0 0 1 -62 160 Z" fill="#8f5639" opacity=".75"/>
+    <rect x="-50" y="-70" width="100" height="90" rx="6" fill="#efe0d4" stroke="#2f3a2e" stroke-width="5"/>
+    <g stroke="#8f5639" stroke-width="6" stroke-linecap="round"><line x1="-30" y1="-45" x2="30" y2="-45"/><line x1="-30" y1="-25" x2="20" y2="-25"/><line x1="-30" y1="-5" x2="10" y2="-5"/></g>
+    <rect x="-84" y="-226" width="168" height="90" rx="14" fill="#5f6b45"/>
+    <g stroke="#4a5847" stroke-width="6"><line x1="-60" y1="-216" x2="-60" y2="-146"/><line x1="-30" y1="-216" x2="-30" y2="-146"/><line x1="0" y1="-216" x2="0" y2="-146"/><line x1="30" y1="-216" x2="30" y2="-146"/><line x1="60" y1="-216" x2="60" y2="-146"/></g>
+  </g>
+  <ellipse cx="1050" cy="640" rx="200" ry="14" fill="#2f3a2e" opacity=".15"/>
+</svg>

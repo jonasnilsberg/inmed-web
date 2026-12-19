@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 800" width="2100" height="800">
+  <rect width="2100" height="800" fill="#efe0d4"/>
+  <circle cx="1050" cy="400" r="270" fill="#f6ebe2"/>
+  <circle cx="1430" cy="150" r="55" fill="#faf8f3" opacity=".8"/>
+  <circle cx="600" cy="560" r="100" fill="#e6cdb9" opacity=".8"/>
+  <circle cx="1600" cy="600" r="80" fill="#c3cba9" opacity=".5"/>
+  <!-- big drop -->
+  <path d="M900 200 C860 270 800 340 800 420 A100 100 0 0 0 1000 420 C1000 340 940 270 900 200 Z" fill="#a8503f"/>
+  <path d="M845 420 A55 55 0 0 0 880 470" fill="none" stroke="#faf8f3" stroke-width="10" stroke-linecap="round" opacity=".6"/>
+  <!-- tilted tube -->
+  <g transform="translate(1160 380) rotate(18)">
+    <path d="M-40 -170 V170 A40 40 0 0 0 40 170 V-170 Z" fill="#faf8f3"/>
+    <path d="M-40 20 V170 A40 40 0 0 0 40 170 V20 Z" fill="#a8503f"/>
+    <path d="M-40 -170 V170 A40 40 0 0 0 40 170 V-170 Z" fill="none" stroke="#2f3a2e" stroke-width="8"/>
+    <rect x="-40" y="-110" width="80" height="80" fill="#e9ecdf" stroke="#2f3a2e" stroke-width="6"/>
+    <g stroke="#2f3a2e" stroke-width="5"><line x1="-24" y1="-90" x2="-24" y2="-50"/><line x1="-12" y1="-90" x2="-12" y2="-50"/><line x1="4" y1="-90" x2="4" y2="-50"/><line x1="20" y1="-90" x2="20" y2="-50"/></g>
+    <rect x="-52" y="-230" width="104" height="66" rx="12" fill="#8c9a6b"/>
+    <line x1="-18" y1="40" x2="-18" y2="180" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+  </g>
+  <ellipse cx="1050" cy="640" rx="260" ry="14" fill="#2f3a2e" opacity=".12"/>
+</svg>

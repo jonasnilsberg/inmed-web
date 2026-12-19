@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
-  <rect width="800" height="1000" fill="#e9ecdf"/>
+  <rect width="800" height="1000" fill="#d9dfc6"/>
   <circle cx="400" cy="400" r="270" fill="#f1ede3"/>
   <circle cx="400" cy="400" r="180" fill="#c98b6b" opacity=".3"/>
-  <rect y="690" width="800" height="310" fill="#c3cba9"/>
+  <rect y="690" width="800" height="310" fill="#aab58a"/>
   <g transform="translate(400 690) scale(1.2) translate(-400 -690)">
     <!-- reflection -->
     <ellipse cx="400" cy="706" rx="160" ry="22" fill="#2f3a2e" opacity=".25"/>
