@@ -7,6 +7,8 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
 import interactionPlugin from "@fullcalendar/interaction";
 import Modal, { btn, field, labelCls } from "./Modal";
+import PhoneField from "../PhoneField";
+import { formatPhone, splitStored, telHref, toStored } from "@/lib/phone";
 
 const pb = new PocketBase("/pb");
 pb.autoCancellation(false);
@@ -32,14 +34,14 @@ const COLORS = {
 
 type Booking = { id: string; type: number; date: string; start: string; end: string; comment: string; name: string; phone: string; smsSentAt: string };
 type Customer = { id: string; name: string; phone: string };
-type NewBooking = { date: string; start: string; end: string; type: 1 | 2 | 3; name: string; phone: string; sendSms: boolean };
+type NewBooking = { date: string; start: string; end: string; type: 1 | 2 | 3; name: string; country: string; phone: string; sendSms: boolean };
 
 function apiError(err: unknown) {
   const e = err as { status?: number; response?: { error?: string; status?: string } };
   if (e?.status === 409) return "Det finnes allerede en time her. Oppdater siden.";
   const code = e?.response?.error;
   return ({
-    invalid_phone: "Ugyldig telefonnummer (8 siffer).",
+    invalid_phone: "Ugyldig telefonnummer.",
     invalid_name: "Navn mangler.",
     invalid_end: "Sluttid må være etter starttid.",
     invalid_datetime: "Ugyldig dato eller tid.",
@@ -103,7 +105,7 @@ function NameInput({ value, customers, onChange, onPick }: {
             <li key={c.id} role="option" aria-selected={i === active}>
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(c)}
                 class={["flex w-full justify-between gap-4 px-3.5 py-2 text-left", i === active ? "bg-sage-100" : "hover:bg-sand"].join(" ")}>
-                <span>{c.name}</span><span class="tabular-nums text-muted">{c.phone}</span>
+                <span>{c.name}</span><span class="tabular-nums text-muted">{formatPhone(c.phone)}</span>
               </button>
             </li>
           ))}
@@ -123,6 +125,8 @@ function NewBookingForm({ initial, customers, onDone, onCancel }: {
   const set = <K extends keyof NewBooking>(k: K, v: NewBooking[K]) => setF({ ...f, [k]: v });
   async function save(e: Event) {
     e.preventDefault();
+    const phone = f.type === 3 ? null : toStored(f.country, f.phone);
+    if (f.type !== 3 && !phone) return setError(apiError({ response: { error: "invalid_phone" } }));
     setBusy(true);
     setError("");
     try {
@@ -130,7 +134,7 @@ function NewBookingForm({ initial, customers, onDone, onCancel }: {
         method: "POST",
         body: f.type === 3
           ? { date: f.date, start: f.start, end: f.end, type: 3 }
-          : { date: f.date, start: f.start, type: f.type, name: f.name, phone: f.phone, sendSms: f.sendSms },
+          : { date: f.date, start: f.start, type: f.type, name: f.name, phone: "+" + phone, sendSms: f.sendSms },
       });
       onDone();
     } catch (err) {
@@ -159,9 +163,11 @@ function NewBookingForm({ initial, customers, onDone, onCancel }: {
       ) : (
         <>
           <label class={labelCls}>Navn
-            <NameInput value={f.name} customers={customers} onChange={(v) => set("name", v)} onPick={(c) => setF({ ...f, name: c.name, phone: c.phone })} />
+            <NameInput value={f.name} customers={customers} onChange={(v) => set("name", v)} onPick={(c) => { const p = splitStored(c.phone); setF({ ...f, name: c.name, country: p.iso, phone: p.national }); }} />
           </label>
-          <label class={labelCls}>Telefon<input class={field} type="tel" value={f.phone} onInput={(e) => set("phone", e.currentTarget.value)} required /></label>
+          <div><label for="admin-phone" class={labelCls}>Telefon</label>
+            <PhoneField id="admin-phone" country={f.country} number={f.phone} onCountry={(v) => set("country", v)} onNumber={(v) => set("phone", v)}
+              locale="nb-NO" countryLabel="Landskode" inputClass={field} autoComplete="off" /></div>
           <label class="flex items-center gap-2">
             <input type="checkbox" checked={f.sendSms} onChange={(e) => set("sendSms", e.currentTarget.checked)} class="size-4 accent-clay-600" />
             Send bekreftelse på SMS
@@ -217,7 +223,7 @@ function BookingDetails({ b, onDone, onCancel }: { b: Booking; onDone: () => voi
     ["Timetype", TYPE_NAME[b.type]],
     ["Dato", fmtDate(b.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })],
     ["Tid", `${b.start}–${b.end}`],
-    ...(hasCustomer ? [["Telefon", b.phone] as [string, string]] : []),
+    ...(hasCustomer ? [["Telefon", formatPhone(b.phone)] as [string, string]] : []),
     ...(hasCustomer ? [["Automatisk SMS", b.smsSentAt
       ? new Date(b.smsSentAt.replace(" ", "T")).toLocaleString("nb-NO", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
       : "Ingen SMS sendt"] as [string, string]] : []),
@@ -227,7 +233,7 @@ function BookingDetails({ b, onDone, onCancel }: { b: Booking; onDone: () => voi
     <div class="space-y-5">
       <dl class="space-y-2">
         {rows.map(([k, v]) => (
-          <div key={k} class="flex justify-between gap-4"><dt class="text-muted">{k}</dt><dd class="text-right">{k === "Telefon" ? <a class="underline underline-offset-4" href={`tel:+47${v}`}>{v}</a> : v}</dd></div>
+          <div key={k} class="flex justify-between gap-4"><dt class="text-muted">{k}</dt><dd class="text-right">{k === "Telefon" ? <a class="underline underline-offset-4" href={telHref(b.phone)}>{v}</a> : v}</dd></div>
         ))}
       </dl>
       {b.comment && (
@@ -262,7 +268,7 @@ function BookingDetails({ b, onDone, onCancel }: { b: Booking; onDone: () => voi
 
       {(mode === "sms" || mode === "smsSent") && (
         <div class="space-y-4 border-t border-line pt-5">
-          <label class={labelCls}>SMS til {b.phone}
+          <label class={labelCls}>SMS til {formatPhone(b.phone)}
             <textarea class={field + " min-h-32"} value={text} maxLength={1000} disabled={mode === "smsSent"} onInput={(e) => setText(e.currentTarget.value)} />
           </label>
           {mode === "smsSent" && <p class="text-sage-700 font-medium">SMS sendt.</p>}
@@ -362,7 +368,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
     return d <= today ? addDays(today, 1) : d;
   };
   const newBooking = () =>
-    setModal({ kind: "new", init: { date: defaultDate(), start: "08:00", end: "09:00", type: 2, name: "", phone: "", sendSms: false } });
+    setModal({ kind: "new", init: { date: defaultDate(), start: "08:00", end: "09:00", type: 2, name: "", country: "NO", phone: "", sendSms: false } });
   const newVacation = () => {
     const d = defaultDate();
     setModal({ kind: "vacation", start: d, end: d });
@@ -478,7 +484,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         const type = mins === 30 ? 2 : mins === 60 ? 1 : 3;
         setModal({
           kind: "new",
-          init: { date: ymd(info.start), start: hm(info.start), end: hm(info.end), type, name: "", phone: "", sendSms: false },
+          init: { date: ymd(info.start), start: hm(info.start), end: hm(info.end), type, name: "", country: "NO", phone: "", sendSms: false },
         });
       },
     });

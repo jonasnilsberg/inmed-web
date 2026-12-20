@@ -3,6 +3,8 @@ import type { Lang } from "@/i18n/ui";
 import { bookingCopy } from "@/i18n/booking";
 import { localePath } from "@/i18n/utils";
 import DatePicker, { ymd, type Vacation } from "./DatePicker";
+import PhoneField from "../PhoneField";
+import { toStored } from "@/lib/phone";
 
 type Slot = { start: string; end: string; available: boolean };
 type Type = 1 | 2;
@@ -17,7 +19,6 @@ function fmtDate(date: string, lang: Lang) {
   });
 }
 
-const PHONE_RE = /^(\+47|0047)?\d{8}$/;
 // Must match server (pb_hooks/lib/booking.js NAME_RE)
 const NAME_RE = /^[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u017F' -]{1,40}$/;
 const validName = (n: string) => NAME_RE.test(n.trim()) && /[A-Za-z\u00C0-\u017F]/.test(n);
@@ -33,6 +34,7 @@ export default function BookingFlow({ lang, homeHref }: { lang: Lang; homeHref: 
   const [loadError, setLoadError] = useState(false);
   const [slot, setSlot] = useState<Slot | null>(null);
   const [form, setForm] = useState({ firstName: "", lastName: "", phone: "", comment: "" });
+  const [country, setCountry] = useState("NO");
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [infoType, setInfoType] = useState<Type | null>(null);
@@ -99,11 +101,11 @@ export default function BookingFlow({ lang, homeHref }: { lang: Lang; homeHref: 
     scrollTo(infoRef.current);
   }
 
-  const phoneClean = form.phone.replace(/[\s-]/g, "");
+  const phoneStored = toStored(country, form.phone);
   const errors = {
     firstName: !validName(form.firstName),
     lastName: !validName(form.lastName),
-    phone: !PHONE_RE.test(phoneClean),
+    phone: !phoneStored,
   };
   const valid = !errors.firstName && !errors.lastName && !errors.phone;
   const ready = !!(date && type && slot);
@@ -117,7 +119,7 @@ export default function BookingFlow({ lang, homeHref }: { lang: Lang; homeHref: 
       const r = await fetch(`${API}/inmed/book`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ date, type, start: slot!.start, ...form, phone: phoneClean }),
+        body: JSON.stringify({ date, type, start: slot!.start, ...form, phone: "+" + phoneStored }),
       });
       setStatus(r.ok ? "success" : r.status === 409 ? "booked" : r.status === 429 ? "limited" : r.status === 422 ? "tooMany" : "error");
     } catch {
@@ -231,11 +233,13 @@ export default function BookingFlow({ lang, homeHref }: { lang: Lang; homeHref: 
               <input class={input} autocomplete="family-name" value={form.lastName} onInput={set("lastName")} aria-invalid={touched && errors.lastName} />
               {touched && errors.lastName && <span class="mt-1 block text-sm text-clay-700">{form.lastName.trim() ? c.invalidName : c.required}</span>}
             </label>
-            <label class="block sm:col-span-2">
-              <span class="text-sm font-medium">{c.phone} *</span>
-              <input class={input} type="tel" inputMode="tel" autocomplete="tel-national" value={form.phone} onInput={set("phone")} aria-invalid={touched && errors.phone} />
+            <div class="sm:col-span-2">
+              <label for="booking-phone" class="text-sm font-medium">{c.phone} *</label>
+              <PhoneField id="booking-phone" country={country} number={form.phone} onCountry={setCountry}
+                onNumber={(v) => setForm({ ...form, phone: v })} locale={{ no: "nb-NO", en: "en-GB", de: "de-DE" }[lang]}
+                countryLabel={c.country} inputClass={input} invalid={touched && errors.phone} />
               {touched && errors.phone && <span class="mt-1 block text-sm text-clay-700">{c.invalidPhone}</span>}
-            </label>
+            </div>
             <label class="block sm:col-span-2">
               <span class="text-sm font-medium">{c.comment}</span>
               <textarea class={input + " min-h-28"} maxLength={1000} value={form.comment} onInput={set("comment")} />

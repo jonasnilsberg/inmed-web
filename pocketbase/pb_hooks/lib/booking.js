@@ -110,12 +110,29 @@ function addMinutes(time, mins) {
   return pad(Math.floor(t / 60)) + ":" + pad(t % 60);
 }
 
-/** Norwegian mobile: 8 digits, optional +47/0047 prefix and spaces */
+// Allowed countries: [dial, min, max national length]. Keep in sync with src/lib/phone.ts.
+const PHONE_COUNTRIES = [
+  ["47", 8, 8], ["46", 7, 10], ["45", 8, 8], ["358", 6, 10], ["354", 7, 9], ["49", 7, 12], ["44", 9, 10],
+  ["48", 9, 9], ["370", 8, 8], ["371", 8, 8], ["372", 7, 8], ["380", 9, 9], ["40", 9, 9], ["359", 8, 9],
+  ["420", 9, 9], ["421", 9, 9], ["36", 8, 9], ["385", 8, 9], ["381", 8, 9],
+].sort((a, b) => b[0].length - a[0].length);
+
+/**
+ * Phone → stored form: country code + national digits ("4791234567"), or null.
+ * Accepts "+<cc>…", "00<cc>…", stored digits, or a bare 8-digit Norwegian number.
+ */
 function normalizePhone(raw) {
-  let p = String(raw || "").replace(/[\s-]/g, "");
-  if (p.startsWith("+47")) p = p.slice(3);
-  else if (p.startsWith("0047")) p = p.slice(4);
-  return /^\d{8}$/.test(p) ? p : null;
+  let p = String(raw || "").replace(/[\s\-().]/g, "");
+  if (/^\d{8}$/.test(p)) return "47" + p;
+  if (p.startsWith("00")) p = p.slice(2);
+  else if (p.startsWith("+")) p = p.slice(1);
+  if (!/^\d+$/.test(p)) return null;
+  for (const [dial, min, max] of PHONE_COUNTRIES) {
+    if (!p.startsWith(dial)) continue;
+    const n = p.slice(dial.length).replace(/^0+/, "");
+    return n.length >= min && n.length <= max ? dial + n : null;
+  }
+  return null;
 }
 
 /** Old behaviour: get_or_create on name (case-insensitive) + phone */
@@ -207,8 +224,8 @@ function sendReminders(app, force) {
     } catch (_) {
       continue;
     }
-    const phone = customer.getString("phone");
-    if (!/^\d{8}$/.test(phone)) continue;
+    const phone = normalizePhone(customer.getString("phone"));
+    if (!phone) continue;
     const ok = sendSms(app, phone, REMINDER_TEXT(date, b.getString("start")));
     if (ok && smsEnabled()) {
       b.set("sms_sent_at", new Date().toISOString());
@@ -273,7 +290,7 @@ function cleanup(app) {
 
 function sendSms(app, phone, message) {
   const token = $os.getenv("GATEWAYAPI_TOKEN");
-  const msisdn = Number("47" + phone);
+  const msisdn = Number(normalizePhone(phone)); // also handles legacy 8-digit numbers
   if (!token) {
     app.logger().info("SMS (dry run, no GATEWAYAPI_TOKEN)", "msisdn", msisdn, "message", message);
     return true;
