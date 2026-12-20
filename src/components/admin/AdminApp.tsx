@@ -384,6 +384,8 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       locale: nbLocale,
       height: "auto",
       navLinks: true,
+      navLinkDayClick: "timeGridDay",
+      navLinkWeekClick: mobile ? "listWeek" : "timeGridWeek",
       weekNumbers: !mobile,
       initialView: mobile ? "timeGridDay" : "timeGridWeek",
       headerToolbar: false,
