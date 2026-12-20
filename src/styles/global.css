@@ -42,7 +42,9 @@
     @apply font-serif text-forest-950;
     font-optical-sizing: auto;
     letter-spacing: -0.01em;
+    text-wrap: balance; /* no orphaned last word */
   }
+  p, li { text-wrap: pretty; }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-clay-600;
   }
